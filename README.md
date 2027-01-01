@@ -12,7 +12,6 @@
 
 ### Возможности
 - **Парсер `.xer` (Primavera P6):** автоопределение кодировки (`UTF-8` / `Windows-1251`), разбор `PROJECT`, `PROJWBS`, `TASK`, `TASKPRED`, критического пути по `driving_path_flag`, вех (`TT_Mile`, `TT_FinMile`), фактического прогресса (`phys_complete_pct`) и жёстких ограничений. Встроен демо-график на 36 работ.
-- **4 игровых этажа и пачки `[×N]`:** критический путь (1-й этаж), малый резерв (2-й), параллельные СМР/ПИР (3-й), вехи и бонусный путь (4-й). Работы в один день на одном этаже схлопываются в пачку `[×N]`, а пустые календарные паузы сжимаются.
 - **Вехи-звёздочки:** жёлтая звезда (обычная веха) даёт `+100` к премии, чёрная звезда (веха с жёстким ограничением) забирает `-100`.
 - **Иерархия WBS в геймплее:** первые 4 уровня WBS меняют фон и силуэты стройплощадки, на границах WBS ставятся чекпоинты, а закрытие раздела WBS на 100% даёт бонус **`+30%`**.
 - **Надвигающийся `Data Date`:** настраиваемая скорость (`0.5x–2.5x`), пресеты (*Спокойно / Норма / Дедлайн / Аврал*) и автозамедление на пиковых участках. 3 жизни (каски), финишный флагшток «АКТ СДАЧИ» и «Расчётный лист премии».
@@ -41,7 +40,6 @@ A portable, single-file browser 2D platformer that turns any **Oracle Primavera 
 
 ### Features
 - **Primavera P6 `.xer` Parser:** automatic `UTF-8` / `Windows-1251` decoding; parses `PROJECT`, `PROJWBS`, `TASK`, and `TASKPRED`, critical path via `driving_path_flag`, milestones (`TT_Mile`, `TT_FinMile`), physical % complete (`phys_complete_pct`), and hard constraints. Includes a built-in 36-task demo schedule.
-- **4 Fixed Floors & `[×N]` Batches:** Critical path (Floor 1), low float (Floor 2), parallel work (Floor 3), and milestones/bonus path (Floor 4). Same-day tasks on the same floor group into `[×N]` batch blocks, and long empty calendar gaps are automatically folded.
 - **Star Milestones:** yellow stars grant `+100` bonus on touch; black stars (hard-constrained milestones) deduct `-100`.
 - **WBS-Driven Gameplay:** the first 4 WBS levels dynamically shape the background palette, silhouettes, midground structures, and atmospheric details; checkpoints are placed at WBS boundaries; closing 100% of a WBS section awards a **`+30%`** bonus.
 - **Advancing `Data Date`:** configurable pace (`0.5x–2.5x`), quick presets (*Calm / Normal / Deadline / Crunch*), and automatic peak slowdown. 3 lives (hardhats), `HANDOVER` flagpole, and final Bonus Payslip.
