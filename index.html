@@ -1,0 +1,4023 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dendy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XER Runner — Платформер по КСГ</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23162238'/%3E%3Crect x='2' y='2' width='28' height='28' fill='none' stroke='%23f5b800' stroke-width='2'/%3E%3Cpath d='M8 17h16v4H8z' fill='%23f5b800'/%3E%3Cpath d='M10 11h12v6H10z' fill='%23f5b800'/%3E%3Crect x='14' y='9' width='4' height='8' fill='%23ffda47'/%3E%3Crect x='6' y='23' width='20' height='3' fill='%23e53935'/%3E%3Crect x='22' y='6' width='2' height='20' fill='%23ff3d3d'/%3E%3C/svg%3E">
+<style>
+:root {
+  --font-mono: 'Consolas', 'Courier New', 'Lucida Console', monospace;
+  --font-ui: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ===== THEME: DENDY / 8-BIT ===== */
+html[data-theme="dendy"] {
+  --bg: #5c94fc;
+  --bg-panel: #f4efe0;
+  --bg-panel-2: #e6dec8;
+  --bg-input: #ffffff;
+  --text: #1a1814;
+  --text-muted: #554e41;
+  --border: #1a1814;
+  --border-w: 3px;
+  --shadow: 4px 4px 0 #1a1814;
+  --shadow-sm: 2px 2px 0 #1a1814;
+  --accent: #d82800;
+  --accent-text: #ffffff;
+  --ok: #009428;
+  --warn: #e08e00;
+  --danger: #c81d11;
+  --btn-bg: #ffd23f;
+  --btn-hover: #ffe075;
+  --btn-text: #1a1814;
+  --btn-sec-bg: #d9d0b8;
+  --btn-sec-hover: #cbc0a3;
+  --hud-bg: #1e1c1a;
+  --hud-text: #f8f4e8;
+  --hud-border: #000000;
+  --tag-bg: #1a1814;
+  --tag-text: #ffd23f;
+  --radius: 0px;
+}
+
+/* ===== THEME: DARK BLUEPRINT / PRIMAVERA ===== */
+html[data-theme="blueprint"] {
+  --bg: #0b1626;
+  --bg-panel: #101e33;
+  --bg-panel-2: #152640;
+  --bg-input: #0a1322;
+  --text: #d7e4f5;
+  --text-muted: #7f97b8;
+  --border: #2c4b75;
+  --border-w: 1px;
+  --shadow: none;
+  --shadow-sm: none;
+  --accent: #3da5ff;
+  --accent-text: #081220;
+  --ok: #38c97a;
+  --warn: #f0b429;
+  --danger: #f05252;
+  --btn-bg: #1c3a63;
+  --btn-hover: #254d82;
+  --btn-text: #e6f0ff;
+  --btn-sec-bg: #13233b;
+  --btn-sec-hover: #1b3152;
+  --hud-bg: #091220;
+  --hud-text: #d7e4f5;
+  --hud-border: #2c4b75;
+  --tag-bg: #1c3a63;
+  --tag-text: #8cc8ff;
+  --radius: 2px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.35;
+  overflow: hidden;
+  user-select: none;
+}
+
+html[data-theme="blueprint"] body {
+  background-image:
+    linear-gradient(to right, rgba(61,165,255,0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(61,165,255,0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+input, select, button {
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== BUTTONS & INPUTS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: var(--btn-hover); }
+.btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: none; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+.btn-sec {
+  background: var(--btn-sec-bg);
+  color: var(--text);
+}
+.btn-sec:hover:not(:disabled) { background: var(--btn-sec-hover); }
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn-danger:hover:not(:disabled) { filter: brightness(1.1); background: var(--danger); }
+.btn-sm { padding: 4px 8px; font-size: 11px; }
+.btn-active {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.field {
+  width: 100%;
+  padding: 6px 8px;
+  background: var(--bg-input);
+  color: var(--text);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+}
+.field:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ===== LAYOUT ===== */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ===== START MENU ===== */
+#menu-screen {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.menu-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topbar {
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-panel);
+  border: var(--border-w) solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.brand h1 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.brand .sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.gear-btn {
+  grid-column: 3;
+  justify-self: end;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+.gear-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.theme-switch {
+  display: inline-flex;
+  border: var(--border-w) solid var(--border);
+  background: var(--bg-panel-2);
+}
+.theme-switch button {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 6px 10px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+}
+.theme-switch button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.menu-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.profile-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .profile-cols { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: var(--border-w) solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: var(--border-w) solid var(--border);
+}
+.panel-head h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+/* Character selector */
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.char-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  background: var(--bg-panel-2);
+  border: var(--border-w) solid var(--border);
+  cursor: pointer;
+  text-align: center;
+}
+.char-card:hover { filter: brightness(1.04); }
+.char-card.selected {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.char-card canvas {
+  image-rendering: pixelated;
+  width: 36px;
+  height: 44px;
+}
+.char-name { font-family: var(--font-mono); font-weight: 700; font-size: 11px; }
+.char-perk { font-size: 10px; color: var(--text-muted); line-height: 1.2; }
+.char-card.selected .char-perk { color: inherit; opacity: 0.85; }
+
+/* Speed presets */
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.preset-row .btn { padding: 5px 4px; font-size: 10px; flex-direction: column; gap: 1px; }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+/* Project Manager */
+.pm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Project Manager (P6 master-detail) */
+.pm-split {
+  display: grid;
+  grid-template-columns: 1fr 290px;
+  gap: 12px;
+  align-items: stretch;
+}
+@media (max-width: 760px) {
+  .pm-split { grid-template-columns: 1fr; }
+}
+
+.pm-table-wrap {
+  border: var(--border-w) solid var(--border);
+  background: var(--bg-input);
+  max-height: 290px;
+  overflow-y: auto;
+}
+.pm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.pm-table th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  padding: 6px 8px;
+  background: var(--bg-panel-2);
+  border-bottom: var(--border-w) solid var(--border);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pm-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.pm-table tbody tr:hover {
+  background: var(--bg-panel-2);
+}
+.pm-table tbody tr.selected {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.pm-table tbody tr.selected .badge {
+  border-color: var(--accent-text);
+}
+.pm-name-cell {
+  font-weight: 700;
+  word-break: break-word;
+}
+.pm-num-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pm-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: var(--bg-panel-2);
+  border: var(--border-w) solid var(--border);
+}
+.pm-detail-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  word-break: break-word;
+}
+.pm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pm-actions .btn { width: 100%; }
+
+.pm-stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border-top: 1px solid var(--border);
+}
+.pm-stats td {
+  padding: 4px 2px;
+  border-bottom: 1px dashed var(--border);
+}
+.pm-stats td:first-child { color: var(--text-muted); }
+.pm-stats td:last-child { text-align: right; font-weight: 700; }
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+.badge-ok { background: var(--ok); color: #fff; border-color: var(--border); }
+.badge-warn { background: var(--warn); color: #111; border-color: var(--border); }
+.badge-muted { background: var(--bg-panel); color: var(--text-muted); }
+
+.storage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.controls-box {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 8px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+}
+kbd {
+  display: inline-block;
+  padding: 1px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+
+/* ===== GAME SCREEN ===== */
+#game-screen {
+  display: none;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+#game-screen.active { display: flex; }
+
+#hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--hud-bg);
+  color: var(--hud-text);
+  border-bottom: var(--border-w) solid var(--hud-border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  flex-wrap: wrap;
+  z-index: 5;
+}
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hud-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-left: 1px solid rgba(255,255,255,0.18);
+}
+.hud-cell:first-child { border-left: none; padding-left: 0; }
+.hud-lbl { color: #9ab0cc; font-size: 10px; text-transform: uppercase; }
+.hud-val { font-weight: 700; font-size: 13px; }
+.hud-dd { color: #ff5c5c; }
+.hud-lives { display: inline-flex; gap: 3px; align-items: center; }
+
+#canvas-wrap {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #000;
+}
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.hud-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  padding: 3px 7px;
+  background: rgba(10, 16, 28, 0.82);
+  color: #dbe8f8;
+  border: 1px solid rgba(255,255,255,0.25);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* ===== OVERLAYS & DIALOGS ===== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 14, 24, 0.82);
+  z-index: 20;
+  padding: 16px;
+}
+.overlay.open { display: flex; }
+
+.modal-box {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-panel);
+  color: var(--text);
+  border: var(--border-w) solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+dialog {
+  padding: 0;
+  border: var(--border-w) solid var(--border);
+  box-shadow: var(--shadow);
+  background: var(--bg-panel);
+  color: var(--text);
+  max-width: 560px;
+  width: calc(100% - 24px);
+}
+dialog::backdrop { background: rgba(8, 14, 24, 0.78); }
+.dlg-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Intro banner */
+.intro-card {
+  max-width: 540px;
+  text-align: center;
+  background: var(--hud-bg);
+  color: var(--hud-text);
+  border: 3px solid var(--warn);
+  padding: 22px 20px;
+  font-family: var(--font-mono);
+}
+.intro-card h2 {
+  margin: 0 0 10px 0;
+  font-size: 20px;
+  color: var(--warn);
+  text-transform: uppercase;
+}
+.intro-card p { margin: 0 0 14px 0; font-size: 14px; line-height: 1.5; }
+.intro-bar {
+  height: 8px;
+  background: #222;
+  border: 1px solid #666;
+  overflow: hidden;
+}
+.intro-bar > div {
+  height: 100%;
+  background: var(--warn);
+  width: 100%;
+  transition: width 0.1s linear;
+}
+
+/* Payslip table */
+.payslip {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.payslip td {
+  padding: 5px 6px;
+  border-bottom: 1px dashed var(--border);
+}
+.payslip td:last-child { text-align: right; font-weight: 700; }
+.payslip tr.total td {
+  border-top: 2px solid var(--border);
+  border-bottom: none;
+  font-size: 15px;
+  padding-top: 8px;
+}
+
+.save-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.save-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.toast {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  padding: 8px 12px;
+  background: var(--hud-bg);
+  color: var(--hud-text);
+  border: 2px solid var(--warn);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  z-index: 99;
+  display: none;
+}
+.toast.show { display: block; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ===== START / PROJECT MANAGER SCREEN ===== -->
+  <section id="menu-screen">
+    <div class="menu-wrap">
+      <header class="topbar">
+        <div class="brand">
+          <h1>XER RUNNER <span style="font-size:12px; color:var(--text-muted); font-weight:700;">v1.0</span></h1>
+          <span class="sub" data-i18n="subtitle">2D платформер по КСГ</span>
+        </div>
+        <button type="button" id="btn-open-settings" class="btn btn-sec gear-btn" title="Настройки игры" aria-label="Настройки игры">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
+            <circle cx="12" cy="12" r="3.5"/>
+            <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="menu-grid">
+        <!-- TOP: Profile, Character, Speed -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 data-i18n="profileTitle">Настройки профиля игры</h2>
+          </div>
+
+          <div class="profile-cols">
+            <div class="profile-col">
+              <div>
+                <label class="label" for="planner-name" data-i18n="plannerName">Имя планера</label>
+                <input id="planner-name" class="field" type="text" maxlength="24" placeholder="Например, Иванов А.В.">
+              </div>
+
+              <div>
+                <span class="label" data-i18n="charAndPerk">Персонаж и перк</span>
+                <div class="char-grid" id="char-grid"></div>
+              </div>
+            </div>
+
+            <div class="profile-col">
+              <div>
+                <div class="row-between">
+                  <label class="label" for="dd-speed-slider" style="margin:0;" data-i18n="ddSpeed">Скорость Data Date</label>
+                  <span class="mono" style="font-weight:700;" id="dd-speed-val">1.00x</span>
+                </div>
+                <input id="dd-speed-slider" type="range" min="0.5" max="2.5" step="0.25" value="1" style="width:100%; margin:6px 0;">
+                <div class="preset-row" id="dd-presets">
+                  <button type="button" class="btn btn-sec" data-speed="0.5"><span>0.5x</span><span data-i18n="presetCalm">Спокойно</span></button>
+                  <button type="button" class="btn btn-sec" data-speed="1"><span>1x</span><span data-i18n="presetNorm">Норма</span></button>
+                  <button type="button" class="btn btn-sec" data-speed="1.5"><span>1.5x</span><span data-i18n="presetDeadline">Дедлайн</span></button>
+                  <button type="button" class="btn btn-sec" data-speed="2.5"><span>2.5x</span><span data-i18n="presetCrunch">Аврал</span></button>
+                </div>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="dd-peak-slow" checked>
+                <span data-i18n="peakSlowFull">Автозамедление на пиках (много параллельных работ)</span>
+              </label>
+
+              <div class="controls-box">
+                <div><kbd>A</kbd>/<kbd>D</kbd> / <kbd>←</kbd>/<kbd>→</kbd> — <span data-i18n="ctrlRun">бег</span></div>
+                <div><kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> — <span data-i18n="ctrlJump">прыжок</span></div>
+                <div><kbd>Ctrl</kbd>+<kbd>E</kbd> — <span data-i18n="ctrlDrop">спрыг вниз</span></div>
+                <div><kbd>Esc</kbd>/<kbd>P</kbd> — <span data-i18n="ctrlPause">пауза</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM: Project Manager -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 data-i18n="pmTitle">Менеджер проектов</h2>
+            <span class="mono" style="font-size:11px; color:var(--text-muted);" id="proj-count-info">Проектов: 0</span>
+          </div>
+
+          <div class="pm-toolbar">
+            <div class="row">
+              <label class="btn btn-primary file-btn">
+                <span data-i18n="btnLoadXer">Загрузить .xer</span>
+                <input type="file" id="xer-file-input" accept=".xer,.txt">
+              </label>
+              <button type="button" id="btn-load-demo" class="btn btn-sec" data-i18n="btnDemo">Демо-КСГ (~35 работ)</button>
+            </div>
+          </div>
+
+          <div class="pm-split">
+            <div class="pm-table-wrap">
+              <table class="pm-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="colProject">Проект</th>
+                    <th style="text-align:right;" data-i18n="colTasks">Работ</th>
+                    <th style="text-align:right;" data-i18n="colStatus">Статус</th>
+                  </tr>
+                </thead>
+                <tbody id="proj-list"></tbody>
+              </table>
+            </div>
+
+            <div class="pm-detail" id="pm-detail">
+              <div class="pm-detail-title" id="pm-detail-title">Проект не выбран</div>
+              <div class="pm-actions">
+                <button type="button" id="btn-pm-new" class="btn btn-primary" disabled data-i18n="btnPlayNew">Играть заново</button>
+                <button type="button" id="btn-pm-cont" class="btn btn-sec" disabled>Продолжить (сохранение)</button>
+                <button type="button" id="btn-pm-del" class="btn btn-danger btn-sm" disabled data-i18n="btnDeleteProj">Удалить проект</button>
+              </div>
+              <table class="pm-stats" id="pm-stats"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GAMEPLAY SCREEN ===== -->
+  <section id="game-screen">
+    <header id="hud">
+      <div class="hud-group">
+        <div class="hud-cell">
+          <span class="hud-lbl" data-i18n="hudPlanner">Планер</span>
+          <span class="hud-val" id="hud-name">—</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl" data-i18n="hudLives">Жизни</span>
+          <span class="hud-lives" id="hud-lives"></span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl" data-i18n="hudPlanFact">План / Факт</span>
+          <span class="hud-val" id="hud-pf">0 / 0</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl" data-i18n="hudBonus">Премия</span>
+          <span class="hud-val" id="hud-bonus">0</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">Data Date</span>
+          <span class="hud-val hud-dd" id="hud-dd">—</span>
+        </div>
+      </div>
+      <div class="hud-group">
+        <button type="button" id="btn-open-settings-hud" class="btn btn-sec btn-sm" title="Настройки игры" aria-label="Настройки игры" style="padding:4px 7px;">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" style="display:block;">
+            <circle cx="12" cy="12" r="3.5"/>
+            <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-pause" class="btn btn-sec btn-sm" data-i18n="btnPause">Пауза</button>
+      </div>
+    </header>
+
+    <div id="canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+      <div class="hud-hint" id="hud-hint" data-i18n="hudHint">A/D — бег | W/Space — прыжок | Ctrl+E — спрыг на этаж ниже | Esc — пауза</div>
+
+      <!-- 3s Intro Overlay -->
+      <div class="overlay" id="ov-intro">
+        <div class="intro-card">
+          <h2 id="intro-title" data-i18n="introTitle">СРОКИ ГОРЯТ!</h2>
+          <p data-i18n="introText">Сроки горят! Закрой работы по КСГ и сдай объект в срок!</p>
+          <div class="mono" style="font-size:11px; color:#9ab0cc; margin-bottom:10px;" id="intro-meta"></div>
+          <div class="intro-bar"><div id="intro-bar-fill"></div></div>
+          <div style="margin-top:10px; font-size:11px; color:#9ab0cc;" data-i18n="introSkip">Space / клик — пропустить</div>
+        </div>
+      </div>
+
+      <!-- Pause / In-game Settings Overlay -->
+      <div class="overlay" id="ov-pause">
+        <div class="modal-box">
+          <div class="panel-head">
+            <h2 data-i18n="pauseTitle">Пауза и настройки</h2>
+            <span class="badge mono" id="pause-proj-name"></span>
+          </div>
+          <div>
+            <div class="row-between">
+              <label class="label" for="pause-dd-slider" style="margin:0;" data-i18n="ddSpeed">Скорость Data Date</label>
+              <span class="mono" style="font-weight:700;" id="pause-dd-val">1.00x</span>
+            </div>
+            <input id="pause-dd-slider" type="range" min="0.5" max="2.5" step="0.25" value="1" style="width:100%; margin:6px 0;">
+            <div class="preset-row" id="pause-dd-presets">
+              <button type="button" class="btn btn-sec" data-speed="0.5">0.5x</button>
+              <button type="button" class="btn btn-sec" data-speed="1">1x</button>
+              <button type="button" class="btn btn-sec" data-speed="1.5">1.5x</button>
+              <button type="button" class="btn btn-sec" data-speed="2.5">2.5x</button>
+            </div>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="pause-peak-slow">
+            <span data-i18n="peakSlowShort">Автозамедление на пиках</span>
+          </label>
+          <div class="row-between">
+            <button type="button" id="btn-mute-pause" class="btn btn-sec btn-sm">Звук: ВКЛ</button>
+            <span class="mono" style="font-size:11px; color:var(--text-muted);" id="pause-eff-speed"></span>
+          </div>
+          <div class="row-between" style="padding-top:6px; border-top:1px solid var(--border);">
+            <button type="button" id="btn-resume" class="btn btn-primary" data-i18n="btnResume">Продолжить</button>
+            <button type="button" id="btn-restart-pause" class="btn btn-sec" data-i18n="btnRestart">Заново</button>
+            <button type="button" id="btn-exit-menu" class="btn btn-danger" data-i18n="btnToManager">В менеджер</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay" id="ov-gameover">
+        <div class="modal-box">
+          <div class="panel-head">
+            <h2 style="color:var(--danger);" data-i18n="goTitle">Срыв сроков</h2>
+            <span class="badge" data-i18n="goBadge">3 выговора</span>
+          </div>
+          <p class="mono" id="gameover-msg" style="margin:0;">Опять перенос. Data Date накрыла график, каски закончились.</p>
+          <div class="row-between" style="padding-top:6px;">
+            <button type="button" id="btn-from-cp" class="btn btn-primary" data-i18n="btnFromCp">С чекпоинта</button>
+            <button type="button" id="btn-restart-go" class="btn btn-sec" data-i18n="btnStartOver">Начать заново</button>
+            <button type="button" id="btn-go-menu" class="btn btn-sec" data-i18n="btnToMenu">В меню</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finish / Payslip Overlay -->
+      <div class="overlay" id="ov-finish">
+        <div class="modal-box">
+          <div class="panel-head">
+            <h2 data-i18n="finTitle">Расчётный лист премии</h2>
+            <span class="badge badge-ok" data-i18n="statusSigned">Акт подписан</span>
+          </div>
+          <table class="payslip" id="payslip-table"></table>
+          <p class="mono" id="payslip-verdict" style="margin:0; font-size:12px; color:var(--text-muted);"></p>
+          <div class="row-between" style="padding-top:6px;">
+            <button type="button" id="btn-replay-fin" class="btn btn-primary" data-i18n="btnReplay">Ещё прогон</button>
+            <button type="button" id="btn-fin-menu" class="btn btn-sec" data-i18n="btnToProjects">К проектам</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Game Settings Dialog -->
+<dialog id="dlg-settings">
+  <div class="dlg-body">
+    <div class="panel-head">
+      <h2 data-i18n="settingsTitle">Настройки игры</h2>
+      <button type="button" id="btn-close-settings" class="btn btn-sec btn-sm" data-i18n="btnClose">Закрыть</button>
+    </div>
+    <div>
+      <span class="label" data-i18n="langLabel">Язык / Language</span>
+      <div class="theme-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ru">Русский</button>
+        <button type="button" data-set-lang="en">English</button>
+      </div>
+    </div>
+    <div>
+      <span class="label" data-i18n="themeLabel">Тема оформления</span>
+      <div class="theme-switch" role="group" aria-label="Тема оформления">
+        <button type="button" data-set-theme="dendy" data-i18n="themeDendy">Денди / 8-бит</button>
+        <button type="button" data-set-theme="blueprint" data-i18n="themeBlueprint">Чертёж / P6</button>
+      </div>
+    </div>
+    <div>
+      <label class="label" for="currency-select" data-i18n="currencyLabel">Валюта премии (как в Primavera P6)</label>
+      <select id="currency-select" class="field"></select>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:6px; padding-top:4px; border-top:1px solid var(--border);">
+      <span class="label" style="margin:0;" data-i18n="filtersLabel">Фильтр работ на уровне</span>
+      <label class="check-row">
+        <input type="checkbox" id="opt-hide-completed">
+        <span data-i18n="hideCompleted">Скрыть завершённые работы</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="opt-hide-noncrit">
+        <span data-i18n="hideNonCrit">Скрыть некритический путь (по driving_path_flag)</span>
+      </label>
+    </div>
+    <div class="row-between">
+      <span class="label" style="margin:0;" data-i18n="soundLabel">Звуковые эффекты</span>
+      <button type="button" id="btn-mute-menu" class="btn btn-sec btn-sm">Звук: ВКЛ</button>
+    </div>
+    <div style="padding-top:8px; border-top:1px solid var(--border); font-family:var(--font-mono); font-size:11px; display:flex; flex-direction:column; gap:3px;">
+      <span class="label" style="margin:0;" data-i18n="aboutTitle">Об авторе</span>
+      <div><span data-i18n="aboutAuthor">Автор: А. Кодак</span></div>
+      <div>Email: <a href="mailto:alekkodak@gmail.com" style="color:var(--accent);">alekkodak@gmail.com</a></div>
+      <div style="color:var(--text-muted);" data-i18n="aboutRights">XER Runner v1.0 • © 2027 А. Кодак • Все права защищены</div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================================
+   1. CONFIG, CHARACTERS & GLOBAL SETTINGS (localStorage)
+   ============================================================================ */
+const SETTINGS_KEY = 'xer_runner_settings_v1';
+const FALLBACK_DB_KEY = 'xer_runner_fallback_db_v1';
+
+const CHARACTERS = [
+  // Верхний ряд: мужские (Джун, Мидл, Сеньор)
+  { id: 'jun_m',  name: 'Джун (М)',   role: 'jun',    gender: 'm', perkText: '+15% бег',       speedMul: 1.15, bonusMul: 1.00, ddMul: 1.00, fragileMul: 1.0, shirt: '#2b7de9', vest: '#1b5cb8', pants: '#2c3e50', hair: '#4a2f1b', skin: '#f2c19c', hat: '#ffd23f' },
+  { id: 'mid_m',  name: 'Мидл (М)',   role: 'mid',    gender: 'm', perkText: '+20% премия',    speedMul: 1.00, bonusMul: 1.20, ddMul: 1.00, fragileMul: 1.0, shirt: '#1d9a6c', vest: '#146e4d', pants: '#25323d', hair: '#2c221b', skin: '#ecc09b', hat: '#f4f6f8' },
+  { id: 'sen_m',  name: 'Сеньор (М)', role: 'senior', gender: 'm', perkText: '-15% DD, опора', speedMul: 1.00, bonusMul: 1.00, ddMul: 0.85, fragileMul: 1.8, shirt: '#8c2323', vest: '#2a313b', pants: '#1a2028', hair: '#cfd6de', skin: '#e8b994', hat: '#ff5a1f' },
+  // Нижний ряд: женские (Джун, Мидл, Сеньор)
+  { id: 'jun_f',  name: 'Джун (Ж)',   role: 'jun',    gender: 'f', perkText: '+15% бег',       speedMul: 1.15, bonusMul: 1.00, ddMul: 1.00, fragileMul: 1.0, shirt: '#e0488a', vest: '#b52f69', pants: '#34495e', hair: '#b85d19', skin: '#f7ccb0', hat: '#ffd23f' },
+  { id: 'mid_f',  name: 'Мидл (Ж)',   role: 'mid',    gender: 'f', perkText: '+20% премия',    speedMul: 1.00, bonusMul: 1.20, ddMul: 1.00, fragileMul: 1.0, shirt: '#0097a7', vest: '#006978', pants: '#263238', hair: '#3b2416', skin: '#f4c7a6', hat: '#f4f6f8' },
+  { id: 'sen_f',  name: 'Сеньор (Ж)', role: 'senior', gender: 'f', perkText: '-15% DD, опора', speedMul: 1.00, bonusMul: 1.00, ddMul: 0.85, fragileMul: 1.8, shirt: '#7b3fa0', vest: '#2c2238', pants: '#1c1824', hair: '#d9e0e8', skin: '#f0c4a3', hat: '#ff5a1f' }
+];
+
+const CURRENCIES = [
+  { code: 'RUB', symbol: '₽',   name: 'RUB — Российский рубль (₽)' },
+  { code: 'USD', symbol: '$',   name: 'USD — US Dollar ($)' },
+  { code: 'EUR', symbol: '€',   name: 'EUR — Euro (€)' },
+  { code: 'GBP', symbol: '£',   name: 'GBP — British Pound (£)' },
+  { code: 'CNY', symbol: '¥',   name: 'CNY — Chinese Yuan (¥)' },
+  { code: 'CHF', symbol: 'CHF', name: 'CHF — Swiss Franc (CHF)' },
+  { code: 'KZT', symbol: '₸',   name: 'KZT — Казахстанский тенге (₸)' },
+  { code: 'AED', symbol: 'AED', name: 'AED — UAE Dirham (AED)' },
+  { code: 'JPY', symbol: '¥',   name: 'JPY — Japanese Yen (¥)' },
+  { code: 'CAD', symbol: 'CA$', name: 'CAD — Canadian Dollar (CA$)' }
+];
+
+const I18N = {
+  ru: {
+    pageTitle: 'XER Runner — 2D платформер по КСГ',
+    subtitle: '2D платформер по КСГ',
+    profileTitle: 'Настройки профиля игры',
+    plannerName: 'Имя планера',
+    plannerPlaceholder: 'Например, Иванов А.В.',
+    charAndPerk: 'Персонаж и перк',
+    ddSpeed: 'Скорость Data Date',
+    presetCalm: 'Спокойно',
+    presetNorm: 'Норма',
+    presetDeadline: 'Дедлайн',
+    presetCrunch: 'Аврал',
+    peakSlowFull: 'Автозамедление на пиках (много параллельных работ)',
+    peakSlowShort: 'Автозамедление на пиках',
+    ctrlRun: 'бег',
+    ctrlJump: 'прыжок',
+    ctrlDrop: 'спрыг вниз',
+    ctrlPause: 'пауза',
+    pmTitle: 'Менеджер проектов',
+    btnLoadXer: 'Загрузить .xer',
+    btnDemo: 'Демо-КСГ (~35 работ)',
+    colProject: 'Проект',
+    colTasks: 'Работ',
+    colStatus: 'Статус',
+    noProject: 'Проект не выбран',
+    btnPlayNew: 'Играть заново',
+    btnContinueSave: 'Продолжить (сохранение)',
+    btnNoSave: 'Нет сохранения',
+    btnDeleteProj: 'Удалить проект',
+    emptyList: 'Список пуст. Загрузи .xer или выбери Демо-КСГ.',
+    projCount: n => `Проектов: ${n}`,
+    statStatus: 'Статус',
+    statTasksCrit: 'Работ / крит. путь',
+    statMileBatch: 'Вех / пачек [×N]',
+    statDates: 'Срок КСГ',
+    statBestBonus: 'Лучшая премия',
+    statSave: 'Сохранение',
+    statusNotDone: 'Не сдан',
+    statusInWork: 'В работе',
+    statusSigned: 'Акт подписан',
+    hudPlanner: 'Планер',
+    hudLives: 'Жизни',
+    hudPlanFact: 'План / Факт',
+    hudBonus: 'Премия',
+    hudOf: n => `(из ${n})`,
+    btnPause: 'Пауза',
+    hudHint: 'A/D — бег | W/Space — прыжок | Ctrl+E — спрыг на этаж ниже | Esc — пауза',
+    introTitle: 'СРОКИ ГОРЯТ!',
+    introText: 'Сроки горят! Закрой работы по КСГ и сдай объект в срок!',
+    introSkip: 'Space / клик — пропустить',
+    introMeta: (name, tasks, spd) => `${name} • Работ: ${tasks} • Скорость DD: ${spd}x`,
+    pauseTitle: 'Пауза и настройки',
+    btnResume: 'Продолжить',
+    btnRestart: 'Заново',
+    btnToManager: 'В менеджер',
+    goTitle: 'Срыв сроков',
+    goBadge: '3 выговора',
+    goMsg: (closed, total) => `Ушёл в срыв. Закрыто ${closed} из ${total} работ. Data Date накрыла график.`,
+    btnFromCp: 'С чекпоинта',
+    btnStartOver: 'Начать заново',
+    btnToMenu: 'В меню',
+    finTitle: 'Расчётный лист премии',
+    btnReplay: 'Ещё прогон',
+    btnToProjects: 'К проектам',
+    settingsTitle: 'Настройки игры',
+    btnClose: 'Закрыть',
+    langLabel: 'Язык / Language',
+    themeLabel: 'Тема оформления',
+    themeDendy: 'Денди / 8-бит',
+    themeBlueprint: 'Чертёж / P6',
+    currencyLabel: 'Валюта премии (как в Primavera P6)',
+    filtersLabel: 'Фильтр работ на уровне',
+    hideCompleted: 'Скрыть завершённые работы',
+    hideNonCrit: 'Скрыть некритический путь',
+    soundLabel: 'Звуковые эффекты',
+    soundOn: 'Звук: ВКЛ',
+    soundOff: 'Звук: ВЫКЛ',
+    aboutTitle: 'Об авторе',
+    aboutAuthor: 'Автор: А. Кодак',
+    aboutRights: 'XER Runner v1.0 • © 2027 А. Кодак • Все права защищены (некоммерческая лицензия)',
+    floors: ['ЭТ.1 КРИТ. ПУТЬ', 'ЭТ.2 МАЛЫЙ РЕЗЕРВ', 'ЭТ.3 СМР / ПИР', 'ЭТ.4 ВЕХИ / БОНУС'],
+    flagpole: 'АКТ СДАЧИ',
+    peakTag: 'ПИК',
+    cpPopup: lbl => `ЧЕКПОИНТ: ${lbl}`,
+    hitPopup: 'ВЫГОВОР! -10% ПРЕМИИ',
+    effSpeed: (eff, perk, peak) => `Итог. множитель DD: ${eff}x (перк ${perk}x, пик ${peak}x)`,
+    psPlanner: 'Планер',
+    psObj: 'Объект / КСГ',
+    psClosed: 'Закрыто работ (Факт / Всего)',
+    psBatches: 'Закрыто пачек [×N]',
+    psWbsBonus: 'Закрыто разделов WBS (+30%)',
+    psReprimands: 'Выговоры (касания DD)',
+    psFlag: 'Высота на флагштоке',
+    psSpeed: 'Коэф. темпа Data Date',
+    psTotal: 'ИТОГО ПРЕМИЯ',
+    vOk: 'Акт подписан без замечаний. Можно идти в отпуск.',
+    vHard: 'Сдали на грани срыва, но акт закрыт. В следующий раз не тяни с критикой.',
+    vTails: 'Акт подписан с хвостами по второстепенным работам. ПТО уже пишет письма.',
+    vIdeal: 'Образцовый КСГ. Заказчик подписал КС-2 в тот же день.',
+    confirmDelete: name => `Удалить проект «${name}»?`,
+    toastDeleted: 'Проект удалён',
+    toastLoaded: (name, n) => `Загружен: ${name} (${n} работ)`,
+    toastXerErr: msg => `Ошибка .xer: ${msg}`,
+    chars: {
+      jun_m: ['Джун (М)', '+15% бег'],
+      mid_m: ['Мидл (М)', '+20% премия'],
+      sen_m: ['Сеньор (М)', '-15% DD, опора'],
+      jun_f: ['Джун (Ж)', '+15% бег'],
+      mid_f: ['Мидл (Ж)', '+20% премия'],
+      sen_f: ['Сеньор (Ж)', '-15% DD, опора']
+    }
+  },
+  en: {
+    pageTitle: 'XER Runner — 2D Schedule Platformer',
+    subtitle: '2D Schedule Platformer',
+    profileTitle: 'Game Profile Settings',
+    plannerName: 'Planner Name',
+    plannerPlaceholder: 'e.g. Alex Smith',
+    charAndPerk: 'Character & Perk',
+    ddSpeed: 'Data Date Speed',
+    presetCalm: 'Calm',
+    presetNorm: 'Normal',
+    presetDeadline: 'Deadline',
+    presetCrunch: 'Crunch',
+    peakSlowFull: 'Auto-slowdown on peaks (dense parallel tasks)',
+    peakSlowShort: 'Auto-slowdown on peaks',
+    ctrlRun: 'run',
+    ctrlJump: 'jump',
+    ctrlDrop: 'drop down',
+    ctrlPause: 'pause',
+    pmTitle: 'Project Manager',
+    btnLoadXer: 'Load .xer',
+    btnDemo: 'Demo Schedule (~35 tasks)',
+    colProject: 'Project',
+    colTasks: 'Tasks',
+    colStatus: 'Status',
+    noProject: 'No project selected',
+    btnPlayNew: 'Play New Run',
+    btnContinueSave: 'Continue (Saved)',
+    btnNoSave: 'No Save',
+    btnDeleteProj: 'Delete Project',
+    emptyList: 'List is empty. Load a .xer file or open Demo Schedule.',
+    projCount: n => `Projects: ${n}`,
+    statStatus: 'Status',
+    statTasksCrit: 'Tasks / Critical',
+    statMileBatch: 'Milestones / Batches',
+    statDates: 'Schedule Span',
+    statBestBonus: 'Best Bonus',
+    statSave: 'Saved Run',
+    statusNotDone: 'Not Signed',
+    statusInWork: 'In Progress',
+    statusSigned: 'Handover Signed',
+    hudPlanner: 'Planner',
+    hudLives: 'Lives',
+    hudPlanFact: 'Plan / Actual',
+    hudBonus: 'Bonus',
+    hudOf: n => `(of ${n})`,
+    btnPause: 'Pause',
+    hudHint: 'A/D — run | W/Space — jump | Ctrl+E — drop floor | Esc — pause',
+    introTitle: 'DEADLINE BURNING!',
+    introText: 'Schedule is slipping! Close the activities and hand over the site on time!',
+    introSkip: 'Space / click — skip',
+    introMeta: (name, tasks, spd) => `${name} • Tasks: ${tasks} • DD Speed: ${spd}x`,
+    pauseTitle: 'Pause & Settings',
+    btnResume: 'Resume',
+    btnRestart: 'Restart',
+    btnToManager: 'To Manager',
+    goTitle: 'Schedule Slip',
+    goBadge: '3 Reprimands',
+    goMsg: (closed, total) => `Project slipped. Closed ${closed} of ${total} tasks before Data Date caught up.`,
+    btnFromCp: 'From Checkpoint',
+    btnStartOver: 'Start Over',
+    btnToMenu: 'Main Menu',
+    finTitle: 'Bonus Payslip',
+    btnReplay: 'Run Again',
+    btnToProjects: 'Projects',
+    settingsTitle: 'Game Settings',
+    btnClose: 'Close',
+    langLabel: 'Язык / Language',
+    themeLabel: 'Visual Theme',
+    themeDendy: '8-bit / Retro',
+    themeBlueprint: 'Blueprint / P6',
+    currencyLabel: 'Bonus Currency (Primavera P6)',
+    filtersLabel: 'Level Task Filters',
+    hideCompleted: 'Hide completed tasks',
+    hideNonCrit: 'Hide non-critical path',
+    soundLabel: 'Sound Effects',
+    soundOn: 'Sound: ON',
+    soundOff: 'Sound: OFF',
+    aboutTitle: 'About Author',
+    aboutAuthor: 'Author: A. Kodak',
+    aboutRights: 'XER Runner v1.0 • © 2027 A. Kodak • All rights reserved (Non-Commercial License)',
+    floors: ['FL.1 CRITICAL PATH', 'FL.2 LOW FLOAT', 'FL.3 PARALLEL WORK', 'FL.4 MILESTONES'],
+    flagpole: 'HANDOVER',
+    peakTag: 'PEAK',
+    cpPopup: lbl => `CHECKPOINT: ${lbl}`,
+    hitPopup: 'REPRIMAND! -10% BONUS',
+    effSpeed: (eff, perk, peak) => `Effective DD: ${eff}x (perk ${perk}x, peak ${peak}x)`,
+    psPlanner: 'Planner',
+    psObj: 'Project / Schedule',
+    psClosed: 'Closed Tasks (Actual / Total)',
+    psBatches: 'Batches Closed [×N]',
+    psWbsBonus: 'WBS Sections Closed (+30%)',
+    psReprimands: 'Reprimands (DD hits)',
+    psFlag: 'Flagpole Height',
+    psSpeed: 'Data Date Pace Mult.',
+    psTotal: 'TOTAL BONUS',
+    vOk: 'Handover signed with no remarks. Time for vacation.',
+    vHard: 'Barely made it, but handover is signed. Watch the critical path next time.',
+    vTails: 'Handover signed with punch-list tails. Contract team is already emailing.',
+    vIdeal: 'Textbook schedule control. Client signed off the same day.',
+    confirmDelete: name => `Delete project "${name}"?`,
+    toastDeleted: 'Project deleted',
+    toastLoaded: (name, n) => `Loaded: ${name} (${n} tasks)`,
+    toastXerErr: msg => `.xer error: ${msg}`,
+    chars: {
+      jun_m: ['Junior (M)', '+15% speed'],
+      mid_m: ['Middle (M)', '+20% bonus'],
+      sen_m: ['Senior (M)', '-15% DD, grip'],
+      jun_f: ['Junior (F)', '+15% speed'],
+      mid_f: ['Middle (F)', '+20% bonus'],
+      sen_f: ['Senior (F)', '-15% DD, grip']
+    }
+  }
+};
+
+const DEFAULT_SETTINGS = {
+  plannerName: 'Инженер КСГ',
+  charId: 'mid_m',
+  theme: 'dendy',
+  lang: 'ru',
+  currency: 'RUB',
+  ddSpeed: 1.0,
+  peakSlowdown: true,
+  hideCompleted: false,
+  hideNonCritical: false,
+  muted: false
+};
+
+let settings = loadSettings();
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+  } catch {}
+  return { ...DEFAULT_SETTINGS };
+}
+
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+}
+
+function L() {
+  return I18N[settings.lang] || I18N.ru;
+}
+
+function translateStatus(rawStatus) {
+  const dict = L();
+  if (rawStatus === 'Акт подписан') return dict.statusSigned;
+  if (rawStatus === 'В работе') return dict.statusInWork;
+  return dict.statusNotDone;
+}
+
+function charDisplayName(ch) {
+  return (L().chars[ch.id] && L().chars[ch.id][0]) || ch.name;
+}
+
+function charDisplayPerk(ch) {
+  return (L().chars[ch.id] && L().chars[ch.id][1]) || ch.perkText;
+}
+
+function getCurrency(code = settings.currency) {
+  return CURRENCIES.find(c => c.code === code) || CURRENCIES[0];
+}
+
+function formatMoney(amount) {
+  const cur = getCurrency();
+  const locale = settings.lang === 'en' ? 'en-US' : 'ru-RU';
+  return `${Math.round(amount || 0).toLocaleString(locale)} ${cur.symbol}`;
+}
+
+function getChar(id = settings.charId) {
+  return CHARACTERS.find(c => c.id === id) || CHARACTERS[2];
+}
+
+function showToast(msg, ms = 2400) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+/* ============================================================================
+   2. WEB AUDIO SYNTH (NO EXTERNAL FILES)
+   ============================================================================ */
+const AudioFX = (() => {
+  let ctx = null;
+  function ensure() {
+    if (settings.muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function tone(freq, dur, type = 'square', vol = 0.08, slideTo = null, delay = 0) {
+    const c = ensure();
+    if (!c) return;
+    const t = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.01);
+  }
+  return {
+    jump() { tone(260, 0.11, 'square', 0.06, 540); },
+    spring() { tone(220, 0.18, 'triangle', 0.09, 780); },
+    drop() { tone(320, 0.08, 'square', 0.04, 150); },
+    close(isCrit, isMile, count) {
+      if (isMile) {
+        tone(523, 0.09, 'square', 0.07, null, 0);
+        tone(659, 0.09, 'square', 0.07, null, 0.07);
+        tone(1046, 0.16, 'square', 0.08, null, 0.14);
+      } else if (count > 1) {
+        tone(440, 0.07, 'square', 0.07, null, 0);
+        tone(587, 0.07, 'square', 0.07, null, 0.05);
+        tone(880, 0.12, 'square', 0.07, null, 0.10);
+      } else if (isCrit) {
+        tone(494, 0.07, 'square', 0.06, null, 0);
+        tone(740, 0.11, 'square', 0.06, null, 0.06);
+      } else {
+        tone(587, 0.08, 'square', 0.05, 784);
+      }
+    },
+    hit() {
+      tone(180, 0.22, 'sawtooth', 0.10, 55);
+      tone(120, 0.25, 'square', 0.08, 45, 0.05);
+    },
+    checkpoint() {
+      tone(440, 0.08, 'triangle', 0.08, null, 0);
+      tone(660, 0.12, 'triangle', 0.08, null, 0.08);
+    },
+    win() {
+      [523, 659, 784, 1046, 784, 1046].forEach((f, i) => {
+        tone(f, i === 5 ? 0.35 : 0.1, 'square', 0.07, null, i * 0.09);
+      });
+    },
+    gameover() {
+      [392, 349, 311, 261].forEach((f, i) => tone(f, 0.18, 'sawtooth', 0.07, null, i * 0.14));
+    }
+  };
+})();
+
+/* ============================================================================
+   3. STORAGE LAYER (IndexedDB + localStorage fallback)
+   ============================================================================ */
+const StorageDB = (() => {
+  const DB_NAME = 'xer_runner_db';
+  const DB_VER = 1;
+  let db = null;
+  let useFallback = false;
+
+  function readFallback() {
+    try {
+      const raw = localStorage.getItem(FALLBACK_DB_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { projects: parsed.projects || [], saves: parsed.saves || [] };
+      }
+    } catch {}
+    return { projects: [], saves: [] };
+  }
+  function writeFallback(data) {
+    try { localStorage.setItem(FALLBACK_DB_KEY, JSON.stringify(data)); }
+    catch { showToast('Недостаточно места в localStorage'); }
+  }
+
+  async function init() {
+    if (!('indexedDB' in window)) {
+      useFallback = true;
+      return;
+    }
+    try {
+      db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = () => {
+          const d = req.result;
+          if (!d.objectStoreNames.contains('projects')) {
+            d.createObjectStore('projects', { keyPath: 'id' });
+          }
+          if (!d.objectStoreNames.contains('saves')) {
+            const s = d.createObjectStore('saves', { keyPath: 'id' });
+            s.createIndex('projectId', 'projectId', { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      useFallback = true;
+    }
+  }
+
+  function tx(storeName, mode, fn) {
+    return new Promise((resolve, reject) => {
+      const t = db.transaction(storeName, mode);
+      const store = t.objectStore(storeName);
+      const req = fn(store);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  return {
+    init,
+    isFallback: () => useFallback,
+
+    async getAllProjects() {
+      if (useFallback) return readFallback().projects;
+      return tx('projects', 'readonly', s => s.getAll());
+    },
+    async getProject(id) {
+      if (useFallback) return readFallback().projects.find(p => p.id === id) || null;
+      return tx('projects', 'readonly', s => s.get(id));
+    },
+    async putProject(proj) {
+      if (useFallback) {
+        const d = readFallback();
+        const i = d.projects.findIndex(p => p.id === proj.id);
+        if (i >= 0) d.projects[i] = proj; else d.projects.push(proj);
+        writeFallback(d);
+        return;
+      }
+      await tx('projects', 'readwrite', s => s.put(proj));
+    },
+    async deleteProject(id) {
+      if (useFallback) {
+        const d = readFallback();
+        d.projects = d.projects.filter(p => p.id !== id);
+        d.saves = d.saves.filter(s => s.projectId !== id);
+        writeFallback(d);
+        return;
+      }
+      await tx('projects', 'readwrite', s => s.delete(id));
+      const saves = await this.getSavesByProject(id);
+      for (const sv of saves) await this.deleteSave(sv.id);
+    },
+
+    async getAllSaves() {
+      if (useFallback) return readFallback().saves;
+      return tx('saves', 'readonly', s => s.getAll());
+    },
+    async getSavesByProject(projectId) {
+      if (useFallback) return readFallback().saves.filter(s => s.projectId === projectId);
+      return new Promise((resolve, reject) => {
+        const t = db.transaction('saves', 'readonly');
+        const idx = t.objectStore('saves').index('projectId');
+        const req = idx.getAll(projectId);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async putSave(save) {
+      if (useFallback) {
+        const d = readFallback();
+        const i = d.saves.findIndex(s => s.id === save.id);
+        if (i >= 0) d.saves[i] = save; else d.saves.push(save);
+        writeFallback(d);
+        return;
+      }
+      await tx('saves', 'readwrite', s => s.put(save));
+    },
+    async deleteSave(id) {
+      if (useFallback) {
+        const d = readFallback();
+        d.saves = d.saves.filter(s => s.id !== id);
+        writeFallback(d);
+        return;
+      }
+      await tx('saves', 'readwrite', s => s.delete(id));
+    }
+  };
+})();
+
+/* ============================================================================
+   4. PRIMAVERA P6 .XER PARSER + BUILT-IN DEMO SCHEDULE
+   ============================================================================ */
+function decodeXerBuffer(buf) {
+  const bytes = new Uint8Array(buf);
+  // Check UTF-8 BOM
+  if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+    return new TextDecoder('utf-8').decode(bytes.subarray(3));
+  }
+  try {
+    const utf8 = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return utf8;
+  } catch {
+    try {
+      return new TextDecoder('windows-1251').decode(bytes);
+    } catch {
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+  }
+}
+
+function parseP6Number(val, fallback = 0) {
+  if (val === undefined || val === null || val === '') return fallback;
+  const n = parseFloat(String(val).replace(',', '.'));
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function parseP6Date(str) {
+  if (!str) return null;
+  const s = String(str).trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+}
+
+function formatDateRU(ms) {
+  const d = new Date(ms);
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const yy = d.getUTCFullYear();
+  return `${dd}.${mm}.${yy}`;
+}
+
+const HARD_CONSTRAINTS = new Set([
+  'CS_MEO', 'CS_MSO', 'CS_MANDFIN', 'CS_MANDSTART', 'CS_MEOB', 'CS_MSOA'
+]);
+
+function parseXER(text, fallbackName = 'График P6') {
+  const lines = text.split(/\r?\n/);
+  const wanted = new Set(['PROJECT', 'PROJWBS', 'TASK', 'TASKPRED']);
+  const tables = { PROJECT: [], PROJWBS: [], TASK: [], TASKPRED: [] };
+
+  let curTable = null;
+  let fields = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line) continue;
+    if (line.startsWith('%T\t')) {
+      const name = line.slice(3).trim();
+      curTable = wanted.has(name) ? name : null;
+      fields = [];
+    } else if (curTable && line.startsWith('%F\t')) {
+      fields = line.slice(3).split('\t').map(f => f.trim());
+    } else if (curTable && line.startsWith('%R\t')) {
+      const vals = line.slice(3).split('\t');
+      const row = {};
+      for (let j = 0; j < fields.length; j++) {
+        row[fields[j]] = vals[j] !== undefined ? vals[j] : '';
+      }
+      tables[curTable].push(row);
+    }
+  }
+
+  const projRow = tables.PROJECT[0] || {};
+  const wbsNodes = new Map();
+  let rootWbsName = '';
+  for (const w of tables.PROJWBS) {
+    const isRoot = w.proj_node_flag === 'Y';
+    wbsNodes.set(w.wbs_id, {
+      id: w.wbs_id,
+      parentId: w.parent_wbs_id || '',
+      name: (w.wbs_name || w.wbs_short_name || '').trim(),
+      isRoot
+    });
+    if (isRoot && !rootWbsName) rootWbsName = (w.wbs_name || '').trim();
+  }
+
+  function getWbsLevels(wbsId) {
+    const chain = [];
+    let cur = wbsNodes.get(wbsId);
+    let guard = 0;
+    while (cur && guard++ < 16) {
+      if (!cur.isRoot && cur.name) chain.push(cur.name);
+      if (cur.isRoot || !cur.parentId) break;
+      cur = wbsNodes.get(cur.parentId);
+    }
+    chain.reverse();
+    return [chain[0] || '', chain[1] || '', chain[2] || '', chain[3] || ''];
+  }
+
+  const projectName = (rootWbsName || projRow.proj_short_name || fallbackName).trim();
+  const dataDateMs = parseP6Date(projRow.last_recalc_date) || parseP6Date(projRow.plan_start_date) || null;
+  const critThresholdHr = parseP6Number(projRow.critical_drtn_hr_cnt, 0);
+  const hasExplicitCritFlag = tables.TASK.some(t => t.driving_path_flag === 'Y' || t.critical_flag === 'Y');
+
+  const rawTasks = [];
+  for (const t of tables.TASK) {
+    // Skip WBS summaries / LOE if no dates
+    if (t.task_type === 'TT_WBS') continue;
+    const startMs =
+      parseP6Date(t.early_start_date) ||
+      parseP6Date(t.target_start_date) ||
+      parseP6Date(t.act_start_date) ||
+      parseP6Date(t.restart_date);
+    const endMs =
+      parseP6Date(t.early_end_date) ||
+      parseP6Date(t.target_end_date) ||
+      parseP6Date(t.act_end_date) ||
+      startMs;
+    if (!startMs) continue;
+
+    const isMilestone = t.task_type === 'TT_Mile' || t.task_type === 'TT_FinMile';
+    const floatHr = parseP6Number(t.total_float_hr_cnt, 999);
+    const physPct = parseP6Number(t.phys_complete_pct, t.status_code === 'TK_Complete' ? 100 : 0);
+    const isClosed = physPct >= 100 || t.status_code === 'TK_Complete';
+    // Use Primavera P6's explicit critical flag (driving_path_flag / critical_flag) from .xer;
+    // fall back to PROJECT.critical_drtn_hr_cnt only if no explicit flag is present in the file.
+    const isCritical = hasExplicitCritFlag
+      ? (!isClosed && (t.driving_path_flag === 'Y' || t.critical_flag === 'Y'))
+      : (!isClosed && t.total_float_hr_cnt !== '' && floatHr <= critThresholdHr);
+    const isHard = HARD_CONSTRAINTS.has(t.cstr_type) || HARD_CONSTRAINTS.has(t.cstr_type2);
+    const wbsLevels = getWbsLevels(t.wbs_id);
+    const wbsLeaf = (wbsNodes.get(t.wbs_id) && wbsNodes.get(t.wbs_id).name) || wbsLevels[0] || '';
+
+    rawTasks.push({
+      id: t.task_id,
+      code: (t.task_code || t.task_id || '').slice(0, 14),
+      name: (t.task_name || 'Работа').trim(),
+      wbsKey: t.wbs_id || wbsLeaf || 'root',
+      wbs: wbsLeaf,
+      wbsLevels,
+      startMs,
+      endMs: Math.max(startMs, endMs || startMs),
+      floatDays: Math.round(floatHr / 8),
+      isCritical,
+      isMilestone,
+      isHard,
+      isClosed,
+      pct: Math.min(100, Math.max(0, physPct))
+    });
+  }
+
+  if (rawTasks.length === 0) {
+    throw new Error('В файле .xer не найдены работы (таблица TASK пуста).');
+  }
+
+  // Ensure at least some tasks are marked critical (e.g., if all completed or float missing)
+  if (!rawTasks.some(t => t.isCritical)) {
+    const minFloat = Math.min(...rawTasks.map(t => t.floatDays));
+    for (const t of rawTasks) {
+      if (t.floatDays <= minFloat + 1) t.isCritical = true;
+    }
+  }
+
+  const taskIds = new Set(rawTasks.map(t => t.id));
+  const preds = [];
+  for (const p of tables.TASKPRED) {
+    if (taskIds.has(p.task_id) && taskIds.has(p.pred_task_id)) {
+      preds.push({
+        from: p.pred_task_id,
+        to: p.task_id,
+        type: p.pred_type || 'PR_FS'
+      });
+    }
+  }
+
+  return buildLevelData({
+    name: projectName,
+    dataDateMs,
+    tasks: rawTasks,
+    preds
+  });
+}
+
+function createDemoLevelData() {
+  const base = Date.UTC(2026, 3, 1); // 01.04.2026
+  const DAY = 86400000;
+  const d = (offset) => base + offset * DAY;
+
+  // 36 tasks: critical backbone, low-float, parallel batches, milestones, hard constraints, pre-closed
+  const raw = [
+    // Pre-closed initial tasks
+    { id:'T01', code:'A1010', name:'Получение РНС',          s:0,  e:0,  fl:0,  mile:true,  closed:true },
+    { id:'T02', code:'A1020', name:'Мобилизация техники',    s:0,  e:4,  fl:0,  closed:true },
+    { id:'T03', code:'A1030', name:'Ограждение площадки',    s:1,  e:4,  fl:5,  closed:true },
+    { id:'T04', code:'A1040', name:'Временное электросн.',   s:2,  e:5,  fl:14, closed:true },
+
+    // Critical path backbone (Floor 1)
+    { id:'T05', code:'C1010', name:'Котлован ось 1-12',      s:5,  e:10, fl:0 },
+    { id:'T06', code:'C1020', name:'Свайное поле (этап 1)',  s:11, e:17, fl:0,  hard:true },
+    { id:'T07', code:'C1030', name:'Ростверки и бетон',      s:18, e:24, fl:0 },
+    { id:'T08', code:'C1040', name:'Монтаж м/к каркаса',     s:25, e:33, fl:0,  hard:true },
+    { id:'T09', code:'C1050', name:'Перекрытия +6.000',      s:34, e:40, fl:0 },
+    { id:'T10', code:'C1060', name:'Кровля и воронки',       s:41, e:47, fl:0 },
+    { id:'T11', code:'C1070', name:'Тепловой контур',        s:48, e:54, fl:0,  hard:true },
+    { id:'T12', code:'C1080', name:'ПНР и испытания',        s:55, e:61, fl:0 },
+    { id:'T13', code:'M9000', name:'АКТ СДАЧИ ОБЪЕКТА',      s:62, e:62, fl:0,  mile:true },
+
+    // Low float (Floor 2)
+    { id:'T14', code:'L2010', name:'Подбетонка и ГИ',        s:10, e:14, fl:3 },
+    { id:'T15', code:'L2020', name:'Засыпка пазух',          s:18, e:22, fl:4 },
+    { id:'T16', code:'L2030', name:'Антикор м/к',            s:27, e:31, fl:5 },
+    { id:'T17', code:'L2040', name:'Огнезащита колонн',      s:35, e:39, fl:4, hard:true },
+    { id:'T18', code:'L2050', name:'Монтаж сэндвич-панелей', s:42, e:47, fl:3 },
+    { id:'T19', code:'L2060', name:'Щитовые и ГРЩ',          s:49, e:54, fl:2 },
+    { id:'T20', code:'L2070', name:'Исполнительная док.',    s:55, e:60, fl:2 },
+
+    // Parallel SMR/PIR stream (Floor 3) — with deliberate same-day peaks for [xN] batches!
+    { id:'T21', code:'S3010', name:'РД: Раздел КЖ',          s:8,  e:12, fl:12 },
+    { id:'T22', code:'S3020', name:'РД: Раздел КМ',          s:8,  e:12, fl:14 },
+    { id:'T23', code:'S3030', name:'Поставка арматуры',      s:16, e:20, fl:15 },
+    { id:'T24', code:'S3040', name:'Сети НВК участок 1',     s:26, e:31, fl:12 },
+    { id:'T25', code:'S3050', name:'Сети НВК участок 2',     s:26, e:31, fl:14 },
+    { id:'T26', code:'S3060', name:'Кабельные эстакады',     s:26, e:31, fl:16 },
+    { id:'T27', code:'S3070', name:'Вентиляция цеха',        s:36, e:41, fl:12 },
+    { id:'T28', code:'S3080', name:'Отопление и ИТП',        s:36, e:41, fl:13 },
+    { id:'T29', code:'S3090', name:'АУПТ и пожарка',         s:44, e:49, fl:11 },
+    { id:'T30', code:'S3100', name:'Слаботочка и АСУТП',     s:44, e:49, fl:12 },
+    { id:'T31', code:'S3110', name:'Благоустройство',        s:52, e:57, fl:10 },
+
+    // Milestones & High Float (Floor 4)
+    { id:'T32', code:'M1000', name:'Веха: Нулевой цикл',     s:24, e:24, fl:0,  mile:true },
+    { id:'T33', code:'B4010', name:'Заказ оборудования',     s:12, e:17, fl:28 },
+    { id:'T34', code:'M2000', name:'Веха: Контур закрыт',    s:47, e:47, fl:0,  mile:true, hard:true },
+    { id:'T35', code:'B4020', name:'Паспорта и сертификаты', s:32, e:37, fl:25 },
+    { id:'T36', code:'M3000', name:'Веха: Подача напр.',     s:54, e:54, fl:2,  mile:true }
+  ];
+
+  function demoWbsByDay(s) {
+    if (s <= 5)  return ['Этап 1: Подготовка', 'Мобилизация', 'Площадка', 'Ограждение'];
+    if (s <= 24) return ['Этап 1: Нулевой цикл', 'Земляные и сваи', 'Фундаменты', 'Оси 1-12'];
+    if (s <= 41) return ['Этап 2: Каркас', 'Металлоконструкции', 'Колонны и фермы', 'Секция А'];
+    if (s <= 54) return ['Этап 3: Инженерия', 'Сети и кровля', 'Контур и ОВиК', 'Участок 1'];
+    return ['Этап 4: ПНР и сдача', 'Пусконаладка', 'Испытания', 'Ввод объекта'];
+  }
+
+  const tasks = raw.map(r => {
+    const wl = demoWbsByDay(r.s);
+    return {
+      id: r.id,
+      code: r.code,
+      name: r.name,
+      wbsKey: wl[0],
+      wbs: wl[0],
+      wbsLevels: wl,
+      startMs: d(r.s),
+      endMs: d(r.e),
+      floatDays: r.fl,
+      isCritical: !r.closed && r.fl <= 0,
+      isMilestone: !!r.mile,
+      isHard: !!r.hard,
+      isClosed: !!r.closed,
+      pct: r.closed ? 100 : 0
+    };
+  });
+
+  const preds = [
+    { from:'T02', to:'T05', type:'PR_FS' },
+    { from:'T05', to:'T06', type:'PR_FS' },
+    { from:'T06', to:'T07', type:'PR_FS' },
+    { from:'T07', to:'T08', type:'PR_FS' },
+    { from:'T08', to:'T09', type:'PR_FS' },
+    { from:'T09', to:'T10', type:'PR_FS' },
+    { from:'T10', to:'T11', type:'PR_FS' },
+    { from:'T11', to:'T12', type:'PR_FS' },
+    { from:'T12', to:'T13', type:'PR_FS' },
+    { from:'T07', to:'T32', type:'PR_FS' },
+    { from:'T10', to:'T34', type:'PR_FS' },
+    { from:'T19', to:'T36', type:'PR_FS' }
+  ];
+
+  return buildLevelData({
+    name: 'Демо-КСГ: Строительство цеха №1',
+    dataDateMs: d(5),
+    tasks,
+    preds
+  });
+}
+
+/* ============================================================================
+   5. LEVEL GENERATOR: 4 FIXED FLOORS + [xN] BATCHES + SPRINGS + CHECKPOINTS
+   ============================================================================ */
+function buildLevelData({ name, dataDateMs, tasks, preds }) {
+  const DAY = 86400000;
+  let minMs = Infinity, maxMs = -Infinity;
+  for (const t of tasks) {
+    if (t.startMs < minMs) minMs = t.startMs;
+    if (t.endMs > maxMs) maxMs = t.endMs;
+  }
+
+  // Compress long empty calendar gaps (> 14 days with no task activity) down to 4 visual days
+  // so real multi-year .xer schedules don't produce stretches of empty grey transit bridges.
+  const intervals = tasks
+    .map(t => [Math.round((t.startMs - minMs) / DAY), Math.max(Math.round((t.startMs - minMs) / DAY) + 1, Math.round((t.endMs - minMs) / DAY))])
+    .sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const iv of intervals) {
+    if (!merged.length || iv[0] > merged[merged.length - 1][1] + 14) {
+      merged.push([iv[0], iv[1]]);
+    } else {
+      merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], iv[1]);
+    }
+  }
+  const mapDayToVisual = (realDay) => {
+    let vDay = 0;
+    for (let i = 0; i < merged.length; i++) {
+      const [s, e] = merged[i];
+      if (realDay <= s) return vDay;
+      if (realDay <= e) return vDay + (realDay - s);
+      vDay += (e - s) + 4; // fold long dead gap to 4 visual days
+    }
+    return vDay;
+  };
+  const totalVisualDays = Math.max(10, mapDayToVisual(Math.round((maxMs - minMs) / DAY)));
+
+  // Scale pixels per visual day so levels stay crisp and dense
+  const pxPerDay = Math.max(26, Math.min(82, Math.round(5200 / Math.max(30, totalVisualDays))));
+  const startPadX = 240;
+
+  // Assign each task to one of 4 floors:
+  // Floor 0 (bottom): Critical path + completed backbone tasks (in P6, completed tasks have blank float)
+  // Floor 1: Low float (1..9 days)
+  // Floor 2: Parallel SMR/PIR (10..22 days)
+  // Floor 3 (top): Milestones & high float (>22 days)
+  // Exception: the very last critical task stays on Floor 0 as the flagpole anchor.
+  const sortedByEnd = [...tasks].sort((a, b) => a.endMs - b.endMs);
+  const critTasks = sortedByEnd.filter(t => t.isCritical);
+  const finishTask = critTasks.length ? critTasks[critTasks.length - 1] : sortedByEnd[sortedByEnd.length - 1];
+
+  // Group by (floor, visualDayBucket) to form [xN] batches
+  const bucketDays = Math.max(1, Math.ceil(92 / pxPerDay));
+  const buckets = new Map();
+
+  for (const t of tasks) {
+    let floor = 2;
+    if (t.id === finishTask.id) {
+      floor = 0;
+    } else if (t.isMilestone) {
+      floor = 3;
+    } else if (t.isCritical) {
+      floor = 0;
+    } else if (t.isClosed) {
+      // Distribute completed tasks (which P6 exports without float) across Floor 0 & Floor 1
+      // so the start of a real schedule is green completed work instead of grey transit bridges.
+      const h = (t.code.charCodeAt(t.code.length - 1) || 0) % 3;
+      floor = h === 0 ? 1 : 0;
+    } else if (t.floatDays <= 9) {
+      floor = 1;
+    } else if (t.floatDays <= 22) {
+      floor = 2;
+    } else {
+      floor = 3;
+    }
+
+    const vStart = mapDayToVisual(Math.round((t.startMs - minMs) / DAY));
+    const bIdx = Math.floor(vStart / bucketDays);
+    const key = `${floor}:${bIdx}`;
+
+    if (!buckets.has(key)) {
+      buckets.set(key, {
+        floor,
+        bIdx,
+        vStart,
+        tasks: []
+      });
+    }
+    buckets.get(key).tasks.push(t);
+  }
+
+  // Convert buckets into compact platforms
+  const platforms = [];
+  const taskToPlatIdx = new Map();
+  let platId = 1;
+
+  for (const b of buckets.values()) {
+    const first = b.tasks[0];
+    const minStart = Math.min(...b.tasks.map(t => t.startMs));
+    const maxEnd = Math.max(...b.tasks.map(t => t.endMs));
+    const vStart = mapDayToVisual((minStart - minMs) / DAY);
+    const vEnd = mapDayToVisual((maxEnd - minMs) / DAY);
+    const durDays = Math.max(1, vEnd - vStart);
+
+    const x = Math.round(startPadX + vStart * pxPerDay);
+    const rawW = Math.round(durDays * pxPerDay);
+    const w = Math.max(88, Math.min(240, rawW));
+
+    const count = b.tasks.length;
+    const closedCount = b.tasks.filter(t => t.isClosed).length;
+    const allClosed = closedCount === count;
+    const isCritical = b.tasks.some(t => t.isCritical);
+    const isMilestone = b.tasks.some(t => t.isMilestone);
+    const isHard = b.tasks.some(t => t.isHard);
+    const isFinish = b.tasks.some(t => t.id === finishTask.id);
+
+    const idx = platforms.length;
+    for (const t of b.tasks) taskToPlatIdx.set(t.id, idx);
+
+    platforms.push({
+      id: platId++,
+      floor: b.floor,
+      x,
+      w,
+      dayStart: Math.round(vStart),
+      dateMs: minStart,
+      code: first.code,
+      label: count > 1 ? `${first.name} (+${count - 1})` : first.name,
+      wbsKey: first.wbsKey || first.wbs || 'root',
+      wbsName: first.wbs || (first.wbsLevels && first.wbsLevels[0]) || '',
+      wbsLevels: first.wbsLevels || ['', '', '', ''],
+      count,
+      closedInit: allClosed,
+      isCritical,
+      isMilestone,
+      isHard,
+      isFinish
+    });
+  }
+
+  // Sort platforms per floor by x and resolve overlaps cleanly
+  for (let f = 0; f < 4; f++) {
+    const fp = platforms.filter(p => p.floor === f).sort((a, b) => a.x - b.x);
+    for (let i = 1; i < fp.length; i++) {
+      const prev = fp[i - 1];
+      const cur = fp[i];
+      if (cur.x < prev.x + prev.w + 14) {
+        prev.w = Math.max(72, cur.x - prev.x - 14);
+        if (cur.x < prev.x + prev.w + 10) {
+          cur.x = prev.x + prev.w + 10;
+        }
+      }
+    }
+  }
+
+  // Ensure Floor 0 (Critical path backbone) has no impossible gaps (> 150px) by inserting transit slabs
+  const floor0 = platforms.filter(p => p.floor === 0).sort((a, b) => a.x - b.x);
+  const transit = [];
+  let lastRight = 80;
+  for (const p of floor0) {
+    let gap = p.x - lastRight;
+    while (gap > 145) {
+      const segX = lastRight + 55;
+      const segW = Math.min(120, p.x - segX - 45);
+      if (segW < 50) break;
+      transit.push({ x: segX, w: segW, floor: 0 });
+      lastRight = segX + segW;
+      gap = p.x - lastRight;
+    }
+    lastRight = Math.max(lastRight, p.x + p.w);
+  }
+
+  // Place springs/lifts to reach Floors 1, 2, 3
+  const springs = [];
+  const floor0Hosts = [...floor0, ...transit];
+  for (let f = 1; f <= 3; f++) {
+    const upper = platforms.filter(p => p.floor === f).sort((a, b) => a.x - b.x);
+    let lastSpringX = -999;
+    for (const up of upper) {
+      if (up.x - lastSpringX < 200) continue;
+      const lowerFloor = f - 1;
+      const candidates = platforms.filter(p => p.floor === lowerFloor && p.x <= up.x + 80 && (p.x + p.w) >= up.x - 200);
+      const host = candidates[0] || floor0Hosts.find(p => p.x <= up.x + 80 && (p.x + p.w) >= up.x - 240);
+      if (host) {
+        const sx = Math.max(host.x + 12, Math.min(host.x + host.w - 30, up.x - 36));
+        springs.push({ x: Math.round(sx), floor: host.floor, targetFloor: f });
+        lastSpringX = up.x;
+      }
+    }
+  }
+
+  // Build compact FS links (limit to 140 for clean rendering)
+  const links = [];
+  const seenLink = new Set();
+  for (const pr of preds) {
+    const a = taskToPlatIdx.get(pr.from);
+    const b = taskToPlatIdx.get(pr.to);
+    if (a === undefined || b === undefined || a === b) continue;
+    const k = `${a}->${b}`;
+    if (seenLink.has(k)) continue;
+    seenLink.add(k);
+    links.push([a, b]);
+    if (links.length >= 140) break;
+  }
+
+  // Finish flagpole position
+  const finishPlat = platforms.find(p => p.isFinish) || floor0[floor0.length - 1] || platforms[platforms.length - 1];
+  const worldWidth = Math.max(2400, (finishPlat ? finishPlat.x + finishPlat.w : 2200) + 420);
+
+  // Build WBS background zones along X (driven by first 4 WBS levels)
+  const wbsZones = [];
+  const zoneSource = floor0.length ? floor0 : [...platforms].sort((a, b) => a.x - b.x);
+  let lastSig = '';
+  for (const p of zoneSource) {
+    const lv = p.wbsLevels || ['', '', '', ''];
+    const sig = lv.join('|');
+    if (sig !== lastSig) {
+      wbsZones.push({ x: p.x, levels: lv, l1Changed: !wbsZones.length || wbsZones[wbsZones.length - 1].levels[0] !== lv[0] });
+      lastSig = sig;
+    }
+  }
+
+  // Place checkpoints at WBS section boundaries along Floor 0
+  const checkpoints = [];
+  let prevCpL1 = floor0[0] ? (floor0[0].wbsLevels && floor0[0].wbsLevels[0]) || floor0[0].wbsKey : '';
+  let lastCpX = 240;
+  for (let i = 1; i < floor0.length; i++) {
+    const p = floor0[i];
+    if (p.isFinish) continue;
+    const curL1 = (p.wbsLevels && p.wbsLevels[0]) || p.wbsKey || '';
+    if (curL1 && curL1 !== prevCpL1 && p.x - lastCpX >= 340) {
+      checkpoints.push({
+        x: Math.round(p.x + Math.min(40, p.w * 0.5)),
+        floor: 0,
+        label: curL1.slice(0, 24)
+      });
+      prevCpL1 = curL1;
+      lastCpX = p.x;
+      if (checkpoints.length >= 5) break;
+    }
+  }
+  // Fallback if schedule has only 1 WBS level
+  if (checkpoints.length === 0 && floor0.length >= 4) {
+    const idxs = [
+      Math.floor(floor0.length * 0.28),
+      Math.floor(floor0.length * 0.56),
+      Math.floor(floor0.length * 0.80)
+    ];
+    for (const idx of idxs) {
+      const p = floor0[idx];
+      if (p && !p.isFinish) {
+        checkpoints.push({ x: Math.round(p.x + p.w * 0.5), floor: 0, label: `КП ${p.code}` });
+      }
+    }
+  }
+
+  const totalWorkCount = platforms.reduce((s, p) => s + p.count, 0);
+
+  return {
+    name,
+    minMs,
+    maxMs,
+    dataDateMs: dataDateMs || minMs,
+    pxPerDay,
+    startPadX,
+    worldWidth,
+    totalTasks: totalWorkCount,
+    platforms,
+    transit,
+    springs,
+    links,
+    checkpoints,
+    wbsZones,
+    finishX: finishPlat ? Math.round(finishPlat.x + finishPlat.w - 30) : worldWidth - 360
+  };
+}
+
+/* ============================================================================
+   6. PROCEDURAL PIXEL-ART CHARACTER RENDERER
+   ============================================================================ */
+function drawCharacterSprite(ctx, char, x, y, facing = 1, frame = 0, airborne = false, scale = 2) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  if (facing < 0) {
+    ctx.translate(16 * scale, 0);
+    ctx.scale(-1, 1);
+  }
+  const p = (gx, gy, gw, gh, col) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(gx * scale, gy * scale, gw * scale, gh * scale);
+  };
+
+  // Hardhat
+  p(3, 0, 10, 2, char.hat);
+  p(2, 2, 13, 2, char.hat);
+  p(6, 0, 4, 1, '#ffffff88');
+  if (char.role === 'senior') p(7, 1, 2, 2, '#ffffffcc'); // Chief engineer ridge
+
+  // Junior backpack / drawing tube behind back
+  if (char.role === 'jun') {
+    p(1, 9, 3, 5, '#475569');
+    p(1, 7, 2, 2, '#e2e8f0'); // rolled blueprint tube
+  }
+
+  // Head & Hair
+  p(4, 4, 8, 5, char.skin);
+  if (char.gender === 'f') {
+    // Distinct long hair / ponytail or senior bun
+    if (char.role === 'senior') {
+      p(1, 4, 3, 4, char.hair);
+      p(0, 5, 2, 3, char.hair); // neat bun
+      p(4, 4, 3, 1, char.hair);
+    } else if (char.role === 'mid') {
+      p(1, 4, 3, 7, char.hair); // shoulder-length bob
+      p(2, 10, 2, 2, char.hair);
+      p(4, 4, 3, 1, char.hair);
+    } else {
+      p(2, 4, 2, 5, char.hair);
+      p(0, 5, 2, 6, char.hair); // energetic ponytail
+      p(4, 4, 4, 1, char.hair);
+    }
+    // Eye + lash & subtle lip
+    p(9, 5, 2, 2, '#111111');
+    p(8, 5, 1, 1, '#111111');
+    p(10, 8, 2, 1, '#d95b7a');
+  } else {
+    // Male short hair
+    p(3, 4, 2, 3, char.hair);
+    p(4, 4, 2, 1, char.hair);
+    p(9, 5, 2, 2, '#111111');
+    // Senior mustache & beard
+    if (char.role === 'senior') {
+      p(7, 7, 5, 2, char.hair);
+      p(8, 9, 4, 1, char.hair);
+    }
+  }
+
+  // Senior glasses
+  if (char.role === 'senior') {
+    p(8, 5, 4, 2, '#1e293b');
+    p(9, 5, 2, 1, '#93c5fd');
+  }
+
+  // Torso (broad for M, fitted + flared hem for F)
+  if (char.gender === 'f') {
+    p(4, 9, 7, 5, char.shirt);
+    p(5, 9, 5, 5, char.vest);
+    p(3, 14, 9, 2, char.shirt); // flared jacket/skirt hem
+    p(4, 12, 7, 1, '#ffe44d');
+    if (char.role === 'senior') p(4, 10, 7, 1, '#f8fafc'); // scarf/collar
+  } else {
+    p(3, 9, 9, 6, char.shirt);
+    p(4, 9, 7, 5, char.vest);
+    p(3, 12, 9, 1, '#ffe44d'); // reflective safety stripe
+    p(3, 14, 9, 1, '#1a1814'); // work belt
+    p(7, 14, 2, 1, '#ffd23f'); // belt buckle
+    if (char.role === 'mid') p(7, 9, 2, 4, '#f8fafc'); // shirt collar / lanyard
+    if (char.role === 'senior') p(3, 10, 9, 1, '#ffe44d'); // double executive stripe
+  }
+
+  // Arm (+ clipboard for Mid)
+  const armOff = airborne ? -2 : (frame % 2 === 0 ? 0 : 1);
+  p(11, 10 + armOff, 2, 4, char.skin);
+  if (char.role === 'mid') {
+    p(12, 10 + armOff, 3, 4, '#cbd5e1'); // clipboard / schedule sheet
+    p(13, 11 + armOff, 1, 2, '#1e293b');
+  }
+
+  // Legs
+  const stride = airborne ? 2 : (frame === 1 ? 2 : frame === 3 ? -2 : 0);
+  if (char.gender === 'f') {
+    p(5 + stride, 16, 2, 4, char.pants);
+    p(8 - stride, 16, 2, 4, char.pants);
+    p(5 + stride, 20, 3, 2, '#1a1814');
+    p(8 - stride, 20, 3, 2, '#1a1814');
+  } else {
+    p(4 + stride, 15, 3, 5, char.pants);
+    p(8 - stride, 15, 3, 5, char.pants);
+    p(4 + stride, 20, 4, 2, '#1a1814');
+    p(8 - stride, 20, 4, 2, '#1a1814');
+  }
+
+  ctx.restore();
+}
+
+/* ============================================================================
+   7. GAME ENGINE (HTML5 CANVAS 2D)
+   ============================================================================ */
+const Game = (() => {
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Layout constants (4 fixed floors with compact step so jumping up is always comfortable)
+  let vw = 960, vh = 540;
+  let floorStep = 105;
+  let floorY = [460, 355, 250, 145]; // 4 fixed floors: 0=bottom .. 3=top
+
+  const GRAVITY = 1520;
+  const BASE_RUN = 300;
+  let jumpVel = -650;
+  let springVel2 = -860;
+  let springVel3 = -1030;
+  const BASE_DD_SPEED = 74; // px/sec at 1x
+
+  let rafId = 0;
+  let lastTs = 0;
+  let state = 'idle'; // idle | intro | playing | paused | gameover | finish
+  let project = null;
+  let saveSlot = null;
+  let level = null;
+
+  // Dynamic runtime state
+  let platforms = [];
+  let runtimeTransit = [];
+  let startDeckX = 0;
+  let startDeckW = 260;
+  let activeTotalTasks = 0;
+  let checkpoints = [];
+  let particles = [];
+  let popups = [];
+  let keys = { left: false, right: false, jump: false };
+
+  let player = null;
+  let camX = 0;
+  let ddX = 0;
+  let ddCurrentSpeed = BASE_DD_SPEED;
+  let peakFactor = 1.0;
+  let shakeTime = 0;
+  let shakeMag = 0;
+  let hitstop = 0;
+  let introTimer = 0;
+  let activeCheckpointIdx = -1;
+  let runStats = null;
+  let wbsProgress = new Map();
+
+  function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function getActiveWbsLevels() {
+    const zones = level && level.wbsZones;
+    if (!zones || !zones.length) return ['', '', '', ''];
+    const probeX = player ? player.x + 60 : camX + vw * 0.35;
+    let cur = zones[0].levels;
+    for (let i = 0; i < zones.length; i++) {
+      if (zones[i].x <= probeX) cur = zones[i].levels;
+      else break;
+    }
+    return cur;
+  }
+
+  function resize() {
+    const wrap = document.getElementById('canvas-wrap');
+    const r = wrap.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    canvas.width = Math.floor(r.width);
+    canvas.height = Math.floor(r.height);
+    vw = canvas.width;
+    vh = canvas.height;
+    const botPad = Math.max(52, Math.floor(vh * 0.10));
+    const maxAvail = Math.max(220, vh - botPad - 82);
+    floorStep = Math.max(78, Math.min(122, Math.floor(maxAvail / 3)));
+    const base0 = vh - botPad;
+    floorY = [
+      base0,
+      base0 - floorStep,
+      base0 - floorStep * 2,
+      base0 - floorStep * 3
+    ];
+    // Derive jump velocities from exact floor spacing so 1 floor is always reachable by normal jump
+    jumpVel = -Math.sqrt(2 * GRAVITY * (floorStep * 1.34));
+    springVel2 = -Math.sqrt(2 * GRAVITY * (floorStep * 2.28));
+    springVel3 = -Math.sqrt(2 * GRAVITY * (floorStep * 3.28));
+  }
+
+  function start(proj, slot, fromCheckpoint = false) {
+    project = proj;
+    saveSlot = slot;
+    level = proj.levelData;
+    resize();
+
+    // Clone platforms with runtime state & apply visibility filters (hideCompleted / hideNonCritical)
+    const char = getChar(slot.charId || settings.charId);
+    let filtered = level.platforms.filter(p => {
+      if (p.isFinish) return true;
+      if (settings.hideCompleted && p.closedInit) return false;
+      if (settings.hideNonCritical && !p.isCritical) return false;
+      return true;
+    });
+    if (filtered.length === 0) filtered = level.platforms;
+
+    platforms = filtered.map(p => ({
+      ...p,
+      closed: !!p.closedInit,
+      crumbleTimer: p.isHard ? 1.15 * char.fragileMul : 0,
+      crumbling: false,
+      broken: false,
+      respawnTimer: 0,
+      flash: 0
+    }));
+    activeTotalTasks = platforms.reduce((s, p) => s + p.count, 0);
+
+    // Rebuild transit slabs for the active filtered Floor 0 platforms so gaps remain jumpable
+    const activeF0 = platforms.filter(p => p.floor === 0).sort((a, b) => a.x - b.x);
+    const firstVisibleX = activeF0.length ? activeF0[0].x : (platforms[0] ? platforms[0].x : 240);
+    startDeckX = Math.max(0, firstVisibleX - 180);
+    startDeckW = Math.max(200, firstVisibleX - startDeckX + 20);
+    runtimeTransit = [];
+    let lastR = startDeckX + startDeckW;
+    for (const p of activeF0) {
+      let gap = p.x - lastR;
+      while (gap > 145) {
+        const segX = lastR + 55;
+        const segW = Math.min(120, p.x - segX - 45);
+        if (segW < 50) break;
+        runtimeTransit.push({ x: segX, w: segW, floor: 0 });
+        lastR = segX + segW;
+        gap = p.x - lastR;
+      }
+      lastR = Math.max(lastR, p.x + p.w);
+    }
+
+    checkpoints = level.checkpoints
+      .filter(c => c.x >= startDeckX + 120)
+      .map(c => ({ ...c, reached: false }));
+    particles = [];
+    popups = [];
+    shakeTime = 0;
+    hitstop = 0;
+
+    let spawnX = startDeckX + 60;
+    let spawnFloor = 0;
+    activeCheckpointIdx = -1;
+
+    if (fromCheckpoint && slot.checkpoint && slot.checkpoint.x > startDeckX + 80) {
+      spawnX = slot.checkpoint.x;
+      spawnFloor = 0;
+      activeCheckpointIdx = slot.checkpoint.idx ?? -1;
+      // Restore previously closed platforms up to checkpoint
+      if (Array.isArray(slot.checkpoint.closedIds)) {
+        const set = new Set(slot.checkpoint.closedIds);
+        for (const p of platforms) if (set.has(p.id)) p.closed = true;
+      }
+      for (let i = 0; i <= activeCheckpointIdx && i < checkpoints.length; i++) {
+        checkpoints[i].reached = true;
+      }
+    }
+
+    const initClosed = platforms.reduce((s, p) => s + (p.closed ? p.count : 0), 0);
+
+    player = {
+      x: spawnX,
+      y: floorY[spawnFloor] - 44,
+      w: 28,
+      h: 44,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      onGround: false,
+      coyote: 0,
+      jumpBuf: 0,
+      dropTimer: 0,
+      invuln: 0,
+      animT: 0,
+      animFrame: 0,
+      lives: 3
+    };
+
+    ddX = Math.max(-120, spawnX - 240);
+    camX = Math.max(0, spawnX - vw * 0.3);
+
+    runStats = {
+      bonus: (fromCheckpoint && slot.checkpoint) ? (slot.checkpoint.bonus || 0) : 0,
+      closedCount: initClosed,
+      planToDate: 0,
+      reprimands: 0,
+      batchesClosed: 0,
+      milestonesClosed: 0,
+      wbsCompleted: 0,
+      startTime: performance.now()
+    };
+
+    // Build WBS completion tracker (+30% bonus on 100% WBS closure)
+    wbsProgress = new Map();
+    for (const p of platforms) {
+      const k = p.wbsKey || 'root';
+      if (!wbsProgress.has(k)) {
+        wbsProgress.set(k, {
+          name: p.wbsName || (p.wbsLevels && p.wbsLevels[0]) || 'WBS',
+          total: 0,
+          closed: 0,
+          hadUnclosed: false,
+          earned: 0,
+          rewarded: false
+        });
+      }
+      const w = wbsProgress.get(k);
+      w.total++;
+      if (p.closed) w.closed++;
+      else w.hadUnclosed = true;
+    }
+
+    document.getElementById('hud-name').textContent = slot.plannerName || settings.plannerName;
+    document.getElementById('pause-proj-name').textContent = project.name;
+    hideAllOverlays();
+
+    if (fromCheckpoint) {
+      state = 'playing';
+    } else {
+      state = 'intro';
+      introTimer = 3.0;
+      document.getElementById('intro-meta').textContent =
+        L().introMeta(project.name, activeTotalTasks, settings.ddSpeed.toFixed(2));
+      document.getElementById('ov-intro').classList.add('open');
+    }
+
+    updateHUD();
+    lastTs = performance.now();
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function hideAllOverlays() {
+    ['ov-intro', 'ov-pause', 'ov-gameover', 'ov-finish'].forEach(id => {
+      document.getElementById(id).classList.remove('open');
+    });
+  }
+
+  function skipIntro() {
+    if (state === 'intro') {
+      state = 'playing';
+      document.getElementById('ov-intro').classList.remove('open');
+    }
+  }
+
+  function togglePause() {
+    if (state === 'playing') {
+      state = 'paused';
+      syncPauseSettingsUI();
+      document.getElementById('ov-pause').classList.add('open');
+    } else if (state === 'paused') {
+      state = 'playing';
+      document.getElementById('ov-pause').classList.remove('open');
+      lastTs = performance.now();
+    }
+  }
+
+  function stop() {
+    cancelAnimationFrame(rafId);
+    state = 'idle';
+    hideAllOverlays();
+  }
+
+  function spawnDust(x, y, count = 6) {
+    const isDendy = settings.theme === 'dendy';
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y - 2,
+        vx: (Math.random() - 0.5) * 90,
+        vy: -25 - Math.random() * 55,
+        life: 0.25 + Math.random() * 0.2,
+        maxLife: 0.45,
+        size: 3 + Math.floor(Math.random() * 3),
+        color: isDendy ? '#efe6cf' : '#6ca8e8',
+        kind: 'dust'
+      });
+    }
+  }
+
+  function spawnCloseFX(plat, pts) {
+    const cx = plat.x + plat.w * 0.5;
+    const cy = floorY[plat.floor] - 14;
+    const isNeg = pts < 0;
+    const n = Math.min(14, 5 + plat.count * 2);
+    for (let i = 0; i < n; i++) {
+      particles.push({
+        x: cx + (Math.random() - 0.5) * plat.w * 0.6,
+        y: cy,
+        vx: (Math.random() - 0.5) * 150,
+        vy: -120 - Math.random() * 140,
+        life: 0.55 + Math.random() * 0.25,
+        maxLife: 0.8,
+        size: 6,
+        color: isNeg ? (i % 2 === 0 ? '#111111' : '#ff3d3d') : (plat.isMilestone ? '#ffd23f' : '#2ecc71'),
+        kind: isNeg ? 'dust' : (i % 2 === 0 ? 'coin' : 'check')
+      });
+    }
+    const sym = getCurrency().symbol;
+    const valStr = isNeg ? `${pts} ${sym}` : `+${pts} ${sym}`;
+    const tag = plat.count > 1 ? `×${plat.count} ${valStr}` : valStr;
+    popups.push({
+      x: cx,
+      y: cy - 10,
+      text: tag,
+      color: isNeg ? '#ff4d4d' : (plat.isMilestone ? '#ffd23f' : (plat.isCritical ? '#ff8f3d' : '#4dff9b')),
+      life: 1.05
+    });
+  }
+
+  function checkWbsCompletion(plat, earnedPts) {
+    const k = plat.wbsKey || 'root';
+    const w = wbsProgress.get(k);
+    if (!w) return;
+    w.closed++;
+    if (earnedPts > 0) w.earned += earnedPts;
+    if (!w.rewarded && w.hadUnclosed && w.closed >= w.total) {
+      w.rewarded = true;
+      const wbsBonus = Math.max(100, Math.round(w.earned * 0.30));
+      runStats.bonus += wbsBonus;
+      runStats.wbsCompleted++;
+      const cx = plat.x + plat.w * 0.5;
+      const cy = floorY[plat.floor] - 36;
+      popups.push({
+        x: cx - 30,
+        y: cy,
+        text: `WBS 100% (${w.name.slice(0, 18)}): +30% (+${formatMoney(wbsBonus)})`,
+        color: '#ffd23f',
+        life: 1.7
+      });
+      AudioFX.checkpoint();
+    }
+  }
+
+  function triggerPlatformClose(plat, char) {
+    if (plat.closed) return;
+    plat.closed = true;
+    plat.flash = 0.35;
+    runStats.closedCount += plat.count;
+    if (plat.count > 1) {
+      runStats.batchesClosed++;
+      hitstop = 0.05;
+    }
+
+    let pts;
+    if (plat.isMilestone) {
+      runStats.milestonesClosed++;
+      if (plat.isHard) {
+        pts = -100;
+        runStats.bonus = Math.max(0, runStats.bonus - 100);
+        addShake(5, 0.2);
+        spawnCloseFX(plat, pts);
+        AudioFX.hit();
+        checkWbsCompletion(plat, 0);
+        return;
+      } else {
+        pts = 100;
+        runStats.bonus += pts;
+        spawnCloseFX(plat, pts);
+        AudioFX.close(false, true, plat.count);
+        checkWbsCompletion(plat, pts);
+        return;
+      }
+    }
+
+    const mult = (plat.isCritical ? 2 : 1) * char.bonusMul;
+    pts = Math.round(100 * plat.count * mult);
+    runStats.bonus += pts;
+    spawnCloseFX(plat, pts);
+    AudioFX.close(plat.isCritical, false, plat.count);
+    checkWbsCompletion(plat, pts);
+  }
+
+  function addShake(mag, dur) {
+    shakeMag = Math.max(shakeMag, mag);
+    shakeTime = Math.max(shakeTime, dur);
+  }
+
+  function persistCheckpoint(cpIdx, cpX) {
+    if (!saveSlot) return;
+    const closedIds = platforms.filter(p => p.closed).map(p => p.id);
+    saveSlot.checkpoint = {
+      idx: cpIdx,
+      x: cpX,
+      bonus: runStats.bonus,
+      closedIds
+    };
+    saveSlot.status = saveSlot.status === 'Акт подписан' ? 'Акт подписан' : 'В работе';
+    saveSlot.updatedAt = Date.now();
+    StorageDB.putSave(saveSlot).catch(() => {});
+  }
+
+  function loop(ts) {
+    const rawDt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+
+    if (state === 'intro') {
+      introTimer -= rawDt;
+      const pct = Math.max(0, (introTimer / 3.0) * 100);
+      document.getElementById('intro-bar-fill').style.width = `${pct}%`;
+      if (introTimer <= 0) skipIntro();
+      render();
+    } else if (state === 'playing') {
+      if (hitstop > 0) {
+        hitstop -= rawDt;
+      } else {
+        update(rawDt);
+      }
+      render();
+    } else if (state === 'paused' || state === 'gameover' || state === 'finish') {
+      render();
+    }
+
+    if (state !== 'idle') {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function computePeakSlowdown() {
+    if (!settings.peakSlowdown) return 1.0;
+    // Count active tasks inside the visible camera window
+    let visibleTasks = 0;
+    for (const p of platforms) {
+      if (p.x + p.w >= camX && p.x <= camX + vw) {
+        visibleTasks += p.count;
+      }
+    }
+    if (visibleTasks >= 12) return 0.55;
+    if (visibleTasks >= 8) return 0.72;
+    if (visibleTasks >= 5) return 0.86;
+    return 1.0;
+  }
+
+  function update(dt) {
+    const char = getChar(saveSlot.charId || settings.charId);
+
+    // 1. Data Date movement: baseSpeed * userMultiplier * characterPerk * peakSlowdown
+    peakFactor = computePeakSlowdown();
+    ddCurrentSpeed = BASE_DD_SPEED * settings.ddSpeed * char.ddMul * peakFactor;
+    ddX += ddCurrentSpeed * dt;
+
+    // 2. Player horizontal movement
+    const runSpeed = BASE_RUN * char.speedMul;
+    let move = 0;
+    if (keys.left) move -= 1;
+    if (keys.right) move += 1;
+    player.vx = move * runSpeed;
+    if (move !== 0) player.facing = move;
+
+    // Timers
+    if (player.coyote > 0) player.coyote -= dt;
+    if (player.jumpBuf > 0) player.jumpBuf -= dt;
+    if (player.dropTimer > 0) player.dropTimer -= dt;
+    if (player.invuln > 0) player.invuln -= dt;
+    if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+    // Jump execution (coyote + jump buffer)
+    if (player.jumpBuf > 0 && player.coyote > 0) {
+      player.vy = jumpVel;
+      player.onGround = false;
+      player.coyote = 0;
+      player.jumpBuf = 0;
+      spawnDust(player.x + player.w * 0.5, player.y + player.h, 5);
+      AudioFX.jump();
+    }
+
+    // Apply gravity & move
+    const prevBottom = player.y + player.h;
+    player.vy = Math.min(920, player.vy + GRAVITY * dt);
+    player.x = Math.max(20, Math.min(level.worldWidth - 60, player.x + player.vx * dt));
+    player.y += player.vy * dt;
+
+    // Update fragile platforms
+    for (const p of platforms) {
+      if (p.flash > 0) p.flash = Math.max(0, p.flash - dt);
+      if (p.crumbling && !p.broken) {
+        p.crumbleTimer -= dt;
+        if (p.crumbleTimer <= 0) {
+          p.broken = true;
+          p.respawnTimer = 3.2;
+          spawnDust(p.x + p.w * 0.5, floorY[p.floor], 8);
+        }
+      } else if (p.broken) {
+        p.respawnTimer -= dt;
+        if (p.respawnTimer <= 0) {
+          p.broken = false;
+          p.crumbling = false;
+          p.crumbleTimer = 1.15 * char.fragileMul;
+        }
+      }
+    }
+
+    // Platform collisions (one-way landing from above)
+    const wasOnGround = player.onGround;
+    player.onGround = false;
+    const pLeft = player.x + 4;
+    const pRight = player.x + player.w - 4;
+    const curBottom = player.y + player.h;
+
+    if (player.vy >= 0) {
+      // Check task platforms
+      for (const plat of platforms) {
+        if (plat.broken) continue;
+        // Allow dropping through upper floors with Ctrl+E (never drop through floor 0)
+        if (player.dropTimer > 0 && plat.floor > 0) continue;
+        const py = floorY[plat.floor];
+        if (pRight > plat.x && pLeft < plat.x + plat.w && prevBottom <= py + 8 && curBottom >= py) {
+          player.y = py - player.h;
+          player.vy = 0;
+          player.onGround = true;
+          player.coyote = 0.11;
+          if (!wasOnGround) spawnDust(player.x + player.w * 0.5, py, 6);
+
+          // Fragile hard-constrained platform begins crumbling when stood on
+          if (plat.isHard && !plat.crumbling) {
+            plat.crumbling = true;
+          }
+
+          // Close unclosed work / batch!
+          if (!plat.closed) {
+            triggerPlatformClose(plat, char);
+          }
+          break;
+        }
+      }
+
+      // Check Floor 0 transit slabs + start/finish safety deck
+      if (!player.onGround) {
+        const py0 = floorY[0];
+        const onStartDeck = pRight > startDeckX && pLeft < startDeckX + startDeckW;
+        const onFinishDeck = pRight > level.finishX - 100 && pLeft < level.worldWidth;
+        let onTransit = onStartDeck || onFinishDeck;
+        if (!onTransit) {
+          for (const tr of runtimeTransit) {
+            if (pRight > tr.x && pLeft < tr.x + tr.w) { onTransit = true; break; }
+          }
+        }
+        if (onTransit && prevBottom <= py0 + 8 && curBottom >= py0) {
+          player.y = py0 - player.h;
+          player.vy = 0;
+          player.onGround = true;
+          player.coyote = 0.11;
+          if (!wasOnGround) spawnDust(player.x + player.w * 0.5, py0, 5);
+        }
+      }
+    }
+
+    // Milestone star touch check (even in mid-air)
+    for (const plat of platforms) {
+      if (!plat.isMilestone || plat.closed || plat.broken) continue;
+      const sx = plat.x + plat.w * 0.5;
+      const sy = floorY[plat.floor] - 18;
+      if (pRight > sx - 14 && pLeft < sx + 14 && curBottom > sy - 14 && player.y < sy + 14) {
+        triggerPlatformClose(plat, char);
+      }
+    }
+
+    // Fall safety (pit on Floor 0): recover onto nearest Floor 0 deck with small knockback or lose life if below screen
+    if (player.y > vh + 40) {
+      player.y = floorY[0] - player.h - 20;
+      player.vy = -260;
+      player.x = Math.max(player.x, ddX + 120);
+      addShake(6, 0.2);
+    }
+
+    // Springs / lifts collision
+    for (const sp of level.springs) {
+      const sy = floorY[sp.floor];
+      if (player.vy >= -40 && pRight > sp.x && pLeft < sp.x + 26 && curBottom >= sy - 16 && player.y <= sy) {
+        const floorsUp = (sp.targetFloor || (sp.floor + 2)) - sp.floor;
+        player.vy = floorsUp >= 3 ? springVel3 : springVel2;
+        player.onGround = false;
+        player.coyote = 0;
+        spawnDust(sp.x + 13, sy, 8);
+        AudioFX.spring();
+      }
+    }
+
+    // Checkpoints
+    for (let i = 0; i < checkpoints.length; i++) {
+      const cp = checkpoints[i];
+      if (!cp.reached && player.x + player.w >= cp.x - 10) {
+        cp.reached = true;
+        activeCheckpointIdx = i;
+        persistCheckpoint(i, cp.x);
+        popups.push({ x: cp.x, y: floorY[0] - 60, text: L().cpPopup(cp.label), color: '#ffd23f', life: 1.3 });
+        AudioFX.checkpoint();
+      }
+    }
+
+    // Data Date collision check
+    if (player.invuln <= 0 && player.x < ddX) {
+      player.lives--;
+      runStats.reprimands++;
+      runStats.bonus = Math.max(0, Math.round(runStats.bonus * 0.9));
+      player.invuln = 2.0;
+      player.x = Math.min(level.worldWidth - 80, ddX + 150);
+      player.vy = -320;
+      addShake(9, 0.35);
+      AudioFX.hit();
+      popups.push({
+        x: player.x + 14,
+        y: player.y - 14,
+        text: L().hitPopup,
+        color: '#ff4d4d',
+        life: 1.2
+      });
+
+      if (player.lives <= 0) {
+        state = 'gameover';
+        AudioFX.gameover();
+        document.getElementById('btn-from-cp').disabled = activeCheckpointIdx < 0 && !(saveSlot.checkpoint && saveSlot.checkpoint.x > 120);
+        document.getElementById('gameover-msg').textContent =
+          L().goMsg(runStats.closedCount, activeTotalTasks);
+        document.getElementById('ov-gameover').classList.add('open');
+        updateHUD();
+        return;
+      }
+    }
+
+    // Finish Flagpole collision ("АКТ СДАЧИ")
+    const poleX = level.finishX;
+    const poleBaseY = floorY[0];
+    const poleTopY = floorY[3] - 10;
+    if (player.x + player.w >= poleX - 8 && player.x <= poleX + 24 && player.y + player.h >= poleTopY) {
+      const heightRatio = Math.max(0, Math.min(1, (poleBaseY - (player.y + player.h * 0.5)) / Math.max(100, poleBaseY - poleTopY)));
+      finishLevel(heightRatio);
+      return;
+    }
+
+    // Animation
+    if (Math.abs(player.vx) > 10 && player.onGround) {
+      player.animT += dt * 11;
+      player.animFrame = Math.floor(player.animT) % 4;
+    } else {
+      player.animFrame = 0;
+    }
+
+    // Particles & popups
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life -= dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      if (pt.kind !== 'dust') pt.vy += 420 * dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const pp = popups[i];
+      pp.life -= dt;
+      pp.y -= 38 * dt;
+      if (pp.life <= 0) popups.splice(i, 1);
+    }
+
+    // Plan to Date count (all tasks left of Data Date)
+    let planCnt = 0;
+    for (const p of platforms) {
+      if (p.x + p.w * 0.5 <= ddX) planCnt += p.count;
+    }
+    runStats.planToDate = planCnt;
+
+    // Camera follows player smoothly
+    const targetCam = Math.max(0, Math.min(level.worldWidth - vw, player.x - vw * 0.34));
+    camX += (targetCam - camX) * Math.min(1, dt * 8);
+
+    updateHUD();
+  }
+
+  function finishLevel(heightRatio) {
+    state = 'finish';
+    AudioFX.win();
+    const flagMult = +(1.0 + heightRatio * 1.5).toFixed(2); // 1.00x .. 2.50x
+    const speedMult = +(0.8 + settings.ddSpeed * 0.4).toFixed(2);
+    const completionBonus = Math.round((runStats.closedCount / Math.max(1, activeTotalTasks)) * 1000);
+    const finalBonus = Math.round((runStats.bonus + completionBonus) * flagMult * speedMult);
+
+    // Persist record in save slot & project
+    if (saveSlot) {
+      saveSlot.bestBonus = Math.max(saveSlot.bestBonus || 0, finalBonus);
+      saveSlot.status = 'Акт подписан';
+      saveSlot.checkpoint = null;
+      saveSlot.updatedAt = Date.now();
+      StorageDB.putSave(saveSlot).catch(() => {});
+    }
+    if (project) {
+      project.bestBonus = Math.max(project.bestBonus || 0, finalBonus);
+      project.status = 'Акт подписан';
+      project.lastPlayedAt = Date.now();
+      StorageDB.putProject(project).catch(() => {});
+    }
+
+    const pctDone = Math.round((runStats.closedCount / Math.max(1, activeTotalTasks)) * 100);
+    const char = getChar(saveSlot.charId || settings.charId);
+    const d = L();
+    const rows = [
+      [d.psPlanner, `${saveSlot.plannerName || settings.plannerName} (${charDisplayName(char)})`],
+      [d.psObj, project.name],
+      [d.psClosed, `${runStats.closedCount} / ${activeTotalTasks} (${pctDone}%)`],
+      [d.psBatches, `${runStats.batchesClosed}`],
+      [d.psWbsBonus, `${runStats.wbsCompleted}`],
+      [d.psReprimands, `${runStats.reprimands}`],
+      [d.psFlag, `${Math.round(heightRatio * 100)}% (×${flagMult})`],
+      [d.psSpeed, `×${speedMult} (${settings.ddSpeed.toFixed(2)}x)`],
+      [d.psTotal, formatMoney(finalBonus)]
+    ];
+
+    const tbl = document.getElementById('payslip-table');
+    tbl.innerHTML = rows.map((r, i) =>
+      `<tr class="${i === rows.length - 1 ? 'total' : ''}"><td>${escapeHtml(r[0])}</td><td>${escapeHtml(r[1])}</td></tr>`
+    ).join('');
+
+    let verdict = d.vOk;
+    if (runStats.reprimands >= 2) verdict = d.vHard;
+    else if (pctDone < 60) verdict = d.vTails;
+    else if (pctDone >= 90 && runStats.reprimands === 0) verdict = d.vIdeal;
+    document.getElementById('payslip-verdict').textContent = verdict;
+
+    document.getElementById('ov-finish').classList.add('open');
+    updateHUD();
+  }
+
+  function currentDataDateMs() {
+    const days = (ddX - level.startPadX) / level.pxPerDay;
+    return level.minMs + Math.round(days) * 86400000;
+  }
+
+  function updateHUD() {
+    if (!player || !runStats || !level) return;
+    const livesEl = document.getElementById('hud-lives');
+    let h = '';
+    for (let i = 0; i < 3; i++) {
+      const alive = i < player.lives;
+      h += `<span title="${alive ? 'Каска цела' : 'Выговор'}" style="display:inline-block;width:16px;height:14px;background:${alive ? '#ffd23f' : '#3a3f4a'};border:2px solid #000;position:relative;"><span style="position:absolute;left:2px;right:2px;bottom:1px;height:3px;background:${alive ? '#d82800' : '#222'};"></span></span>`;
+    }
+    livesEl.innerHTML = h;
+    document.getElementById('hud-pf').textContent = `${runStats.planToDate} / ${runStats.closedCount} ${L().hudOf(activeTotalTasks)}`;
+    document.getElementById('hud-bonus').textContent = formatMoney(runStats.bonus);
+    document.getElementById('hud-dd').textContent = formatDateRU(currentDataDateMs());
+  }
+
+  /* ===== RENDERING (DENDY 8-BIT vs DARK BLUEPRINT / PRIMAVERA) ===== */
+  function render() {
+    const isDendy = settings.theme === 'dendy';
+    ctx.save();
+
+    // Screen shake
+    if (shakeTime > 0) {
+      const ox = (Math.random() - 0.5) * shakeMag * 2;
+      const oy = (Math.random() - 0.5) * shakeMag * 2;
+      ctx.translate(ox, oy);
+    }
+
+    // 1. Background (influenced by first 4 WBS levels: L1 palette, L2 silhouette, L3 midground, L4 atmosphere/detail)
+    const activeWbs = getActiveWbsLevels();
+    if (isDendy) {
+      drawDendyScenery(activeWbs);
+    } else {
+      drawBlueprintGrid(activeWbs);
+    }
+
+    // Active WBS breadcrumb badge (top-left)
+    const wbsCrumb = activeWbs.filter(Boolean).join(' › ');
+    if (wbsCrumb) {
+      ctx.font = 'bold 11px Consolas, monospace';
+      const cText = `WBS: ${wbsCrumb}`;
+      const cw = Math.min(vw - 24, ctx.measureText(cText).width + 12);
+      ctx.fillStyle = isDendy ? 'rgba(26,24,20,0.78)' : 'rgba(9,18,32,0.88)';
+      ctx.fillRect(8, isDendy ? 8 : 22, cw, 18);
+      ctx.strokeStyle = isDendy ? '#ffd23f' : '#2c4b75';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(8.5, (isDendy ? 8 : 22) + 0.5, cw - 1, 17);
+      ctx.fillStyle = isDendy ? '#ffd23f' : '#8cc8ff';
+      ctx.fillText(cText.slice(0, Math.floor((cw - 10) / 6.6)), 14, (isDendy ? 8 : 22) + 13);
+    }
+
+    // 2. Floor guide lines & labels
+    const floorNames = L().floors;
+    for (let f = 0; f < 4; f++) {
+      const y = floorY[f];
+      ctx.strokeStyle = isDendy ? 'rgba(26,24,20,0.14)' : 'rgba(61,165,255,0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(vw, y);
+      ctx.stroke();
+
+      ctx.fillStyle = isDendy ? 'rgba(26,24,20,0.65)' : 'rgba(127,151,184,0.75)';
+      ctx.font = 'bold 10px Consolas, monospace';
+      ctx.fillText(floorNames[f], 8, y - 4);
+    }
+
+    // World space
+    ctx.save();
+    ctx.translate(-Math.round(camX), 0);
+
+    // 2b. Vertical WBS L1 zone dividers
+    if (level.wbsZones) {
+      for (const z of level.wbsZones) {
+        if (!z.l1Changed || !z.levels[0] || z.x < camX - 40 || z.x > camX + vw + 40) continue;
+        ctx.save();
+        ctx.strokeStyle = isDendy ? 'rgba(26,24,20,0.35)' : 'rgba(240,180,41,0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(z.x - 10, 0);
+        ctx.lineTo(z.x - 10, floorY[0]);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 3. FS Links (dashed lines in Blueprint, subtle in Dendy)
+    drawLinks(isDendy);
+
+    // 4. Start deck, finish deck & Floor 0 transit beams
+    drawBeam(startDeckX, floorY[0], startDeckW, isDendy, true);
+    drawBeam(level.finishX - 100, floorY[0], level.worldWidth - (level.finishX - 100), isDendy, true);
+    for (const tr of runtimeTransit) {
+      if (tr.x + tr.w < camX - 40 || tr.x > camX + vw + 40) continue;
+      drawBeam(tr.x, floorY[0], tr.w, isDendy, false);
+    }
+
+    // 5. Task platforms
+    for (const p of platforms) {
+      if (p.broken) continue;
+      if (p.x + p.w < camX - 40 || p.x > camX + vw + 40) continue;
+      drawTaskPlatform(p, isDendy);
+    }
+
+    // 6. Springs / Lifts
+    for (const sp of level.springs) {
+      if (sp.x < camX - 40 || sp.x > camX + vw + 40) continue;
+      drawSpring(sp, isDendy);
+    }
+
+    // 7. Checkpoints
+    for (const cp of checkpoints) {
+      if (cp.x < camX - 60 || cp.x > camX + vw + 60) continue;
+      drawCheckpoint(cp, isDendy);
+    }
+
+    // 8. Finish Flagpole ("АКТ СДАЧИ")
+    drawFlagpole(isDendy);
+
+    // 9. Player + Planner Name
+    if (player) {
+      const blink = player.invuln > 0 && Math.floor(player.invuln * 16) % 2 === 0;
+      if (!blink) {
+        const char = getChar(saveSlot.charId || settings.charId);
+        drawCharacterSprite(ctx, char, player.x - 2, player.y, player.facing, player.animFrame, !player.onGround, 2);
+      }
+      const pName = saveSlot.plannerName || settings.plannerName;
+      ctx.font = 'bold 11px Consolas, monospace';
+      const tw = ctx.measureText(pName).width;
+      const nx = player.x + player.w * 0.5 - tw * 0.5;
+      const ny = player.y - 8;
+      ctx.fillStyle = isDendy ? 'rgba(26,24,20,0.82)' : 'rgba(9,18,32,0.88)';
+      ctx.fillRect(nx - 4, ny - 11, tw + 8, 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(pName, nx, ny);
+    }
+
+    // 10. Particles & Popups
+    for (const pt of particles) {
+      ctx.fillStyle = pt.color;
+      if (pt.kind === 'check') {
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.fillText('✓', pt.x, pt.y);
+      } else {
+        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      }
+    }
+    ctx.font = 'bold 13px Consolas, monospace';
+    for (const pp of popups) {
+      ctx.fillStyle = '#000';
+      ctx.fillText(pp.text, Math.round(pp.x - 20) + 1, Math.round(pp.y) + 1);
+      ctx.fillStyle = pp.color;
+      ctx.fillText(pp.text, Math.round(pp.x - 20), Math.round(pp.y));
+    }
+
+    // 11. Advancing Data Date laser line
+    drawDataDateLine(isDendy);
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawDendyScenery(wbsLevels = ['', '', '', '']) {
+    const h1 = wbsLevels[0] ? hashStr(wbsLevels[0]) % 6 : 0;
+    const h2 = wbsLevels[1] ? hashStr(wbsLevels[1]) % 4 : 0;
+    const h3 = wbsLevels[2] ? hashStr(wbsLevels[2]) % 4 : 0;
+    const h4 = wbsLevels[3] ? hashStr(wbsLevels[3]) % 4 : 0;
+
+    // L1 WBS: Sky & ground palette
+    const palettes = [
+      { sky: '#5c94fc', sil: '#3b67b5', mid: '#2f5699', ground: '#9c5a2b', trim: '#2d8a34' },
+      { sky: '#78b7ff', sil: '#4f86c6', mid: '#3a6ba3', ground: '#a67449', trim: '#3da34d' },
+      { sky: '#e69f5c', sil: '#a86432', mid: '#804a24', ground: '#784828', trim: '#827c28' },
+      { sky: '#8ea3b8', sil: '#5d7185', mid: '#48596b', ground: '#6b645c', trim: '#4b6b49' },
+      { sky: '#3e548a', sil: '#25355e', mid: '#1d2a4d', ground: '#594235', trim: '#2e5c45' },
+      { sky: '#6da8d4', sil: '#44769c', mid: '#335c7d', ground: '#8c5f42', trim: '#3a8260' }
+    ];
+    const pal = palettes[h1];
+    ctx.fillStyle = pal.sky;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // L4 WBS: Atmosphere / clouds / sun / sparks
+    if (h4 === 3) {
+      ctx.fillStyle = '#ffe875';
+      ctx.fillRect(vw - 96, 36, 34, 34);
+    }
+    ctx.fillStyle = h1 === 4 ? 'rgba(255,255,255,0.45)' : '#ffffff';
+    for (let i = 0; i < 8; i++) {
+      const cx = ((i * 260 - camX * 0.14) % (vw + 260) + vw + 260) % (vw + 260) - 100;
+      const cy = 42 + (i % 3) * 36;
+      if (h4 === 1) {
+        ctx.fillRect(cx, cy, 78, 8);
+        ctx.fillRect(cx + 16, cy - 6, 44, 6);
+      } else {
+        ctx.fillRect(cx, cy, 56, 16);
+        ctx.fillRect(cx + 10, cy - 10, 34, 12);
+      }
+    }
+    if (h4 === 2) {
+      ctx.fillStyle = 'rgba(255,235,170,0.45)';
+      for (let i = 0; i < 14; i++) {
+        const dx = ((i * 137 - camX * 0.2) % vw + vw) % vw;
+        const dy = 50 + (i * 53) % Math.max(80, floorY[0] - 80);
+        ctx.fillRect(dx, dy, 3, 3);
+      }
+    }
+
+    // L2 WBS: Far silhouette scenery (cranes / trusses / high-rises / pipe racks)
+    ctx.fillStyle = pal.sil;
+    const by = floorY[0];
+    for (let i = 0; i < 5; i++) {
+      const bx = ((i * 410 - camX * 0.24) % (vw + 410) + vw + 410) % (vw + 410) - 140;
+      if (h2 === 0) {
+        // Tower cranes
+        ctx.fillRect(bx, by - 220, 12, 220);
+        ctx.fillRect(bx - 40, by - 220, 130, 10);
+        ctx.fillRect(bx + 76, by - 210, 2, 48);
+        ctx.fillRect(bx + 70, by - 162, 14, 10);
+      } else if (h2 === 1) {
+        // Industrial hall / steel trusses
+        ctx.fillRect(bx, by - 150, 160, 16);
+        ctx.fillRect(bx + 8, by - 134, 12, 134);
+        ctx.fillRect(bx + 140, by - 134, 12, 134);
+        ctx.fillRect(bx + 20, by - 170, 120, 20);
+      } else if (h2 === 2) {
+        // Concrete high-rise frame
+        ctx.fillRect(bx, by - 210, 90, 210);
+        ctx.fillStyle = pal.sky;
+        for (let r = 0; r < 5; r++) {
+          ctx.fillRect(bx + 10, by - 195 + r * 36, 26, 20);
+          ctx.fillRect(bx + 52, by - 195 + r * 36, 26, 20);
+        }
+        ctx.fillStyle = pal.sil;
+      } else {
+        // Pipe racks & silos
+        ctx.fillRect(bx, by - 170, 48, 170);
+        ctx.fillRect(bx + 60, by - 130, 40, 130);
+        ctx.fillRect(bx + 48, by - 100, 110, 10);
+        ctx.fillRect(bx + 48, by - 76, 110, 8);
+      }
+    }
+
+    // L3 WBS: Midground structural accents
+    ctx.fillStyle = pal.mid;
+    for (let i = 0; i < 6; i++) {
+      const mx = ((i * 290 - camX * 0.42) % (vw + 290) + vw + 290) % (vw + 290) - 80;
+      if (h3 === 0) {
+        ctx.fillRect(mx, by - 95, 6, 95);
+        ctx.fillRect(mx + 42, by - 95, 6, 95);
+        ctx.fillRect(mx, by - 64, 48, 4);
+      } else if (h3 === 1) {
+        ctx.fillRect(mx, by - 70, 64, 5);
+        ctx.fillRect(mx + 8, by - 70, 6, 70);
+        ctx.fillRect(mx + 50, by - 70, 6, 70);
+      } else if (h3 === 2) {
+        ctx.fillRect(mx, by - 120, 8, 120);
+        ctx.fillRect(mx - 12, by - 120, 32, 6);
+      } else {
+        ctx.fillRect(mx, by - 36, 90, 4);
+        ctx.fillRect(mx + 10, by - 36, 4, 36);
+        ctx.fillRect(mx + 76, by - 36, 4, 36);
+      }
+    }
+
+    // Ground strip below floor 0
+    ctx.fillStyle = pal.ground;
+    ctx.fillRect(0, floorY[0] + 18, vw, vh - floorY[0]);
+    ctx.fillStyle = pal.trim;
+    ctx.fillRect(0, floorY[0] + 16, vw, 5);
+  }
+
+  function drawBlueprintGrid(wbsLevels = ['', '', '', '']) {
+    const h1 = wbsLevels[0] ? hashStr(wbsLevels[0]) % 6 : 0;
+    const h2 = wbsLevels[1] ? hashStr(wbsLevels[1]) % 4 : 0;
+    const h3 = wbsLevels[2] ? hashStr(wbsLevels[2]) % 4 : 0;
+    const h4 = wbsLevels[3] ? hashStr(wbsLevels[3]) % 4 : 0;
+
+    // L1 WBS: Blueprint paper tint & grid accent
+    const bgs = [
+      { bg: '#0b1626', grid: 'rgba(61,165,255,0.09)',  sil: 'rgba(61,165,255,0.10)' },
+      { bg: '#081b26', grid: 'rgba(56,201,196,0.09)',  sil: 'rgba(56,201,196,0.10)' },
+      { bg: '#101826', grid: 'rgba(148,163,184,0.09)', sil: 'rgba(148,163,184,0.10)' },
+      { bg: '#0d142b', grid: 'rgba(110,155,255,0.09)', sil: 'rgba(110,155,255,0.10)' },
+      { bg: '#0b1c1c', grid: 'rgba(74,222,128,0.08)',  sil: 'rgba(74,222,128,0.09)' },
+      { bg: '#161421', grid: 'rgba(240,180,41,0.08)',  sil: 'rgba(240,180,41,0.09)' }
+    ];
+    const pal = bgs[h1];
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // L3 WBS: Grid spacing / structural cadence
+    const step = h3 === 0 ? 32 : h3 === 1 ? 40 : h3 === 2 ? 24 : 36;
+    const offX = -(camX % step);
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = offX; x < vw; x += step) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, vh);
+    }
+    for (let y = 0; y < vh; y += step) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(vw, y);
+    }
+    ctx.stroke();
+
+    // L2 WBS: Subtle wireframe technical silhouettes in background
+    ctx.strokeStyle = pal.sil;
+    ctx.lineWidth = 1;
+    const by = floorY[0];
+    for (let i = 0; i < 4; i++) {
+      const bx = ((i * 440 - camX * 0.2) % (vw + 440) + vw + 440) % (vw + 440) - 120;
+      ctx.beginPath();
+      if (h2 === 0) {
+        ctx.rect(bx, by - 200, 14, 200);
+        ctx.rect(bx - 36, by - 200, 120, 10);
+      } else if (h2 === 1) {
+        ctx.rect(bx, by - 140, 140, 140);
+        ctx.moveTo(bx, by - 140); ctx.lineTo(bx + 140, by);
+        ctx.moveTo(bx + 140, by - 140); ctx.lineTo(bx, by);
+      } else if (h2 === 2) {
+        ctx.rect(bx, by - 180, 84, 180);
+        ctx.moveTo(bx, by - 120); ctx.lineTo(bx + 84, by - 120);
+        ctx.moveTo(bx, by - 60); ctx.lineTo(bx + 84, by - 60);
+      } else {
+        ctx.rect(bx, by - 150, 44, 150);
+        ctx.moveTo(bx + 44, by - 90); ctx.lineTo(bx + 150, by - 90);
+        ctx.moveTo(bx + 44, by - 70); ctx.lineTo(bx + 150, by - 70);
+      }
+      ctx.stroke();
+    }
+
+    // L4 WBS: CAD precision crosshairs at major intersections
+    if (h4 === 2 || h4 === 3) {
+      ctx.strokeStyle = pal.sil;
+      for (let x = offX; x < vw; x += step * 3) {
+        for (let y = step * 2; y < vh; y += step * 3) {
+          ctx.beginPath();
+          ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y);
+          ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Calendar date ticks along top
+    const firstDay = Math.max(0, Math.floor((camX - level.startPadX) / level.pxPerDay) - 1);
+    const lastDay = Math.ceil((camX + vw - level.startPadX) / level.pxPerDay) + 1;
+    const dayStep = Math.max(1, Math.ceil(95 / level.pxPerDay));
+    ctx.fillStyle = '#6f8db3';
+    ctx.font = '10px Consolas, monospace';
+    for (let d = Math.floor(firstDay / dayStep) * dayStep; d <= lastDay; d += dayStep) {
+      if (d < 0) continue;
+      const sx = level.startPadX + d * level.pxPerDay - camX;
+      ctx.strokeStyle = 'rgba(61,165,255,0.18)';
+      ctx.beginPath();
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, 20);
+      ctx.stroke();
+      ctx.fillText(formatDateRU(level.minMs + d * 86400000), sx + 3, 14);
+    }
+  }
+
+  function drawLinks(isDendy) {
+    if (!level.links.length) return;
+    const visIds = new Set(platforms.map(p => p.id));
+    ctx.save();
+    ctx.strokeStyle = isDendy ? 'rgba(26,24,20,0.22)' : 'rgba(61,165,255,0.38)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    for (const [ai, bi] of level.links) {
+      const a = level.platforms[ai];
+      const b = level.platforms[bi];
+      if (!a || !b || !visIds.has(a.id) || !visIds.has(b.id)) continue;
+      if (Math.max(a.x + a.w, b.x + b.w) < camX - 40 || Math.min(a.x, b.x) > camX + vw + 40) continue;
+      const x1 = a.x + a.w;
+      const y1 = floorY[a.floor] + 8;
+      const x2 = b.x;
+      const y2 = floorY[b.floor] + 8;
+      const midX = x1 + Math.min(18, Math.max(6, (x2 - x1) * 0.5));
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(midX, y1);
+      ctx.lineTo(midX, y2);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBeam(x, y, w, isDendy, isDeck) {
+    if (isDendy) {
+      ctx.fillStyle = isDeck ? '#8c6b48' : '#7b8794';
+      ctx.fillRect(x, y, w, 16);
+      ctx.strokeStyle = '#1a1814';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, 16);
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      for (let bx = x + 16; bx < x + w - 4; bx += 20) {
+        ctx.fillRect(bx, y + 2, 2, 12);
+      }
+    } else {
+      ctx.fillStyle = '#152842';
+      ctx.fillRect(x, y, w, 12);
+      ctx.strokeStyle = '#2d4e7a';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, 11);
+    }
+  }
+
+  function drawStar(cx, cy, outerR, innerR, fill, stroke) {
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTaskPlatform(p, isDendy) {
+    const y = floorY[p.floor];
+    const h = isDendy ? 22 : 20;
+    const shakeOff = p.crumbling ? (Math.random() - 0.5) * 3 : 0;
+    const px = Math.round(p.x + shakeOff);
+    const py = Math.round(y);
+
+    let fill, border, textCol;
+    if (p.closed) {
+      fill = isDendy ? '#1eb546' : '#184d37';
+      border = isDendy ? '#111111' : '#38c97a';
+      textCol = '#ffffff';
+    } else if (p.isMilestone && p.isHard) {
+      fill = isDendy ? '#222222' : '#14171f';
+      border = '#ff3d3d';
+      textCol = '#ff8080';
+    } else if (p.isMilestone) {
+      fill = isDendy ? '#f5b800' : '#4a3a10';
+      border = isDendy ? '#111111' : '#f0b429';
+      textCol = isDendy ? '#111111' : '#ffe082';
+    } else if (p.isCritical) {
+      fill = isDendy ? '#d83818' : '#4d1922';
+      border = isDendy ? '#111111' : '#f05252';
+      textCol = '#ffffff';
+    } else {
+      fill = isDendy ? '#c97a3a' : '#173459';
+      border = isDendy ? '#111111' : '#3da5ff';
+      textCol = '#ffffff';
+    }
+
+    ctx.fillStyle = p.flash > 0 ? '#ffffff' : fill;
+    ctx.fillRect(px, py, p.w, h);
+    ctx.strokeStyle = border;
+    ctx.lineWidth = isDendy ? 2 : 1;
+    ctx.strokeRect(px + 0.5, py + 0.5, p.w - 1, h - 1);
+
+    // Dendy brick top highlight
+    if (isDendy && p.flash <= 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(px + 2, py + 2, p.w - 4, 3);
+    }
+
+    // Milestone star marker (black = hard constraint -100, yellow = normal +100)
+    if (p.isMilestone) {
+      const bob = p.closed ? 0 : Math.sin(performance.now() * 0.006 + p.id) * 2.5;
+      const sx = px + p.w * 0.5;
+      const sy = py - 18 + bob;
+      if (p.closed) {
+        drawStar(sx, sy, 10, 4.5, p.isHard ? '#555555' : '#2ecc71', '#111111');
+      } else if (p.isHard) {
+        drawStar(sx, sy, 14, 6.2, '#111111', '#ff3d3d');
+      } else {
+        drawStar(sx, sy, 14, 6.2, '#ffd23f', '#111111');
+      }
+    }
+
+    // Hard constraint lock/pin indicator (for non-milestone tasks)
+    if (p.isHard && !p.isMilestone) {
+      ctx.fillStyle = p.crumbling ? '#ff3d3d' : '#ffaa00';
+      ctx.fillRect(px + p.w - 10, py - 6, 6, 6);
+      ctx.strokeStyle = '#000';
+      ctx.strokeRect(px + p.w - 10, py - 6, 6, 6);
+    }
+
+    // Label: Blueprint shows task code + name; Dendy shows short code/name
+    ctx.fillStyle = textCol;
+    ctx.font = 'bold 10px Consolas, monospace';
+    const rawLbl = isDendy ? p.code : `${p.code} ${p.label}`;
+    const maxChars = Math.max(4, Math.floor((p.w - (p.count > 1 ? 30 : 8)) / 6));
+    const lbl = rawLbl.length > maxChars ? rawLbl.slice(0, maxChars - 1) + '…' : rawLbl;
+    ctx.fillText(lbl, px + 5, py + 14);
+
+    // Batch badge [xN]
+    if (p.count > 1) {
+      const bText = `×${p.count}`;
+      const bw = Math.max(24, bText.length * 7 + 8);
+      const bx = px + p.w - bw - 2;
+      const by = py - 12;
+      ctx.fillStyle = p.closed ? '#1eb546' : '#ffd23f';
+      ctx.fillRect(bx, by, bw, 13);
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, 12);
+      ctx.fillStyle = '#111';
+      ctx.font = 'bold 10px Consolas, monospace';
+      ctx.fillText(bText, bx + 4, by + 10);
+    }
+  }
+
+  function drawSpring(sp, isDendy) {
+    const y = floorY[sp.floor];
+    ctx.fillStyle = isDendy ? '#e53935' : '#f0b429';
+    ctx.fillRect(sp.x, y - 10, 26, 5);
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(sp.x, y - 10, 26, 5);
+    // Coil
+    ctx.strokeStyle = isDendy ? '#ffd23f' : '#8cc8ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sp.x + 4, y - 5);
+    ctx.lineTo(sp.x + 22, y - 2);
+    ctx.lineTo(sp.x + 4, y);
+    ctx.stroke();
+  }
+
+  function drawCheckpoint(cp, isDendy) {
+    const y = floorY[cp.floor];
+    const lbl = (cp.label || 'КП').slice(0, 18);
+    ctx.font = 'bold 9px Consolas, monospace';
+    const fw = Math.max(26, Math.min(118, ctx.measureText(lbl).width + 8));
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(cp.x - 2, y - 48, 4, 48);
+    ctx.fillStyle = cp.reached ? '#2ecc71' : (isDendy ? '#ff9800' : '#3da5ff');
+    ctx.fillRect(cp.x + 2, y - 48, fw, 15);
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cp.x + 2, y - 48, fw, 15);
+    ctx.fillStyle = '#111';
+    ctx.fillText(lbl, cp.x + 6, y - 37);
+  }
+
+  function drawFlagpole(isDendy) {
+    const x = level.finishX;
+    const baseY = floorY[0];
+    const topY = floorY[3] - 16;
+    ctx.fillStyle = isDendy ? '#f8f4e8' : '#8cc8ff';
+    ctx.fillRect(x, topY, 6, baseY - topY);
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillRect(x - 3, topY - 8, 12, 10);
+
+    // Flag banner "АКТ СДАЧИ"
+    ctx.fillStyle = '#1eb546';
+    ctx.fillRect(x + 6, topY + 2, 92, 24);
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 6, topY + 2, 92, 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px Consolas, monospace';
+    ctx.fillText(L().flagpole, x + 14, topY + 18);
+  }
+
+  function drawDataDateLine(isDendy) {
+    // Red shaded zone behind Data Date
+    const leftEdge = Math.max(camX, 0);
+    if (ddX > leftEdge) {
+      ctx.fillStyle = isDendy ? 'rgba(216,40,0,0.12)' : 'rgba(240,82,82,0.10)';
+      ctx.fillRect(leftEdge, 0, ddX - leftEdge, vh);
+    }
+    // Vertical laser line
+    ctx.fillStyle = '#ff2a2a';
+    ctx.fillRect(Math.round(ddX) - 2, 0, 4, vh);
+    ctx.fillStyle = '#ffd6d6';
+    ctx.fillRect(Math.round(ddX) - 1, 0, 1, vh);
+
+    // Date tag at top of line
+    const tag = `DD: ${formatDateRU(currentDataDateMs())}`;
+    ctx.font = 'bold 11px Consolas, monospace';
+    const tw = ctx.measureText(tag).width + 10;
+    const tx = Math.max(camX + 4, Math.round(ddX) - tw * 0.5);
+    ctx.fillStyle = '#c81d11';
+    ctx.fillRect(tx, 24, tw, 18);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tx, 24, tw, 18);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(tag, tx + 5, 37);
+
+    // Peak slowdown badge if active
+    if (peakFactor < 0.99) {
+      const pTag = `${L().peakTag} ×${peakFactor.toFixed(2)}`;
+      ctx.fillStyle = '#111';
+      ctx.fillRect(tx, 44, 72, 14);
+      ctx.fillStyle = '#ffd23f';
+      ctx.font = 'bold 10px Consolas, monospace';
+      ctx.fillText(pTag, tx + 4, 54);
+    }
+  }
+
+  function handleKeyDown(e) {
+    if (state === 'idle') return;
+
+    // Ctrl + E: drop down one floor (prevent browser address bar shortcut!)
+    if (e.ctrlKey && (e.code === 'KeyE' || e.key.toLowerCase() === 'e' || e.key.toLowerCase() === 'у')) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (state === 'playing' && player && player.onGround) {
+        // Only drop if above Floor 0
+        if (player.y + player.h < floorY[0] - 10) {
+          player.dropTimer = 0.24;
+          player.y += 6;
+          player.onGround = false;
+          AudioFX.drop();
+        }
+      }
+      return;
+    }
+
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (state === 'playing' || state === 'paused') {
+        e.preventDefault();
+        togglePause();
+      }
+      return;
+    }
+
+    if (state === 'intro' && (e.code === 'Space' || e.code === 'Enter')) {
+      e.preventDefault();
+      skipIntro();
+      return;
+    }
+
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+      e.preventDefault();
+      if (!keys.jump && player) player.jumpBuf = 0.13;
+      keys.jump = true;
+    }
+  }
+
+  function handleKeyUp(e) {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') keys.jump = false;
+  }
+
+  window.addEventListener('keydown', handleKeyDown, { passive: false });
+  window.addEventListener('keyup', handleKeyUp);
+  window.addEventListener('resize', () => { if (state !== 'idle') resize(); });
+
+  return {
+    start,
+    stop,
+    togglePause,
+    skipIntro,
+    restart(fromCp) { if (project && saveSlot) start(project, saveSlot, fromCp); },
+    getEffectiveSpeedInfo() {
+      const ch = getChar(saveSlot ? saveSlot.charId : settings.charId);
+      const eff = (settings.ddSpeed * ch.ddMul * peakFactor).toFixed(2);
+      return L().effSpeed(eff, ch.ddMul, peakFactor);
+    }
+  };
+})();
+
+/* ============================================================================
+   8. UI, PROJECT MANAGER & SAVES CONTROLLER
+   ============================================================================ */
+let projectsCache = [];
+let savesCache = [];
+let selectedProjectId = null;
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function uid(prefix = 'id') {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function applyTheme(theme) {
+  settings.theme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelectorAll('[data-set-theme]').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-set-theme') === theme);
+  });
+  saveSettings();
+}
+
+function applyLanguage(lang) {
+  settings.lang = lang === 'en' ? 'en' : 'ru';
+  const d = L();
+  document.documentElement.lang = settings.lang;
+  document.title = d.pageTitle;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (typeof d[k] === 'string') el.textContent = d[k];
+  });
+  document.getElementById('planner-name').placeholder = d.plannerPlaceholder;
+  document.getElementById('btn-open-settings').title = d.settingsTitle;
+  document.getElementById('btn-open-settings-hud').title = d.settingsTitle;
+  document.querySelectorAll('[data-set-lang]').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-set-lang') === settings.lang);
+  });
+  saveSettings();
+  updateMuteButtons();
+  renderCharacterGrid();
+  renderProjectList();
+  renderProjectDetail();
+}
+
+function applySpeedUI() {
+  const v = Number(settings.ddSpeed).toFixed(2) + 'x';
+  document.getElementById('dd-speed-slider').value = settings.ddSpeed;
+  document.getElementById('dd-speed-val').textContent = v;
+  document.getElementById('dd-peak-slow').checked = !!settings.peakSlowdown;
+  document.querySelectorAll('#dd-presets button').forEach(b => {
+    b.classList.toggle('btn-active', parseFloat(b.dataset.speed) === settings.ddSpeed);
+  });
+}
+
+function syncPauseSettingsUI() {
+  const v = Number(settings.ddSpeed).toFixed(2) + 'x';
+  document.getElementById('pause-dd-slider').value = settings.ddSpeed;
+  document.getElementById('pause-dd-val').textContent = v;
+  document.getElementById('pause-peak-slow').checked = !!settings.peakSlowdown;
+  document.getElementById('pause-eff-speed').textContent = Game.getEffectiveSpeedInfo();
+  document.querySelectorAll('#pause-dd-presets button').forEach(b => {
+    b.classList.toggle('btn-active', parseFloat(b.dataset.speed) === settings.ddSpeed);
+  });
+  updateMuteButtons();
+}
+
+function updateMuteButtons() {
+  const txt = settings.muted ? L().soundOff : L().soundOn;
+  document.getElementById('btn-mute-menu').textContent = txt;
+  document.getElementById('btn-mute-pause').textContent = txt;
+}
+
+function renderCharacterGrid() {
+  const grid = document.getElementById('char-grid');
+  grid.innerHTML = '';
+  for (const ch of CHARACTERS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'char-card' + (settings.charId === ch.id ? ' selected' : '');
+    btn.innerHTML = `<canvas width="36" height="44"></canvas><span class="char-name">${escapeHtml(charDisplayName(ch))}</span><span class="char-perk">${escapeHtml(charDisplayPerk(ch))}</span>`;
+    const c = btn.querySelector('canvas').getContext('2d');
+    drawCharacterSprite(c, ch, 2, 0, 1, 0, false, 2);
+    btn.addEventListener('click', () => {
+      settings.charId = ch.id;
+      saveSettings();
+      renderCharacterGrid();
+    });
+    grid.appendChild(btn);
+  }
+}
+
+async function refreshProjects() {
+  projectsCache = (await StorageDB.getAllProjects()).sort((a, b) => (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0));
+  savesCache = await StorageDB.getAllSaves();
+  if (!projectsCache.some(p => p.id === selectedProjectId)) {
+    selectedProjectId = projectsCache[0] ? projectsCache[0].id : null;
+  }
+  renderProjectList();
+  renderProjectDetail();
+}
+
+function getProjectSave(projectId) {
+  const list = savesCache.filter(s => s.projectId === projectId).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  return list[0] || null;
+}
+
+function renderProjectList() {
+  const tbody = document.getElementById('proj-list');
+  const d = L();
+  document.getElementById('proj-count-info').textContent = d.projCount(projectsCache.length);
+
+  if (projectsCache.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="3" style="color:var(--text-muted); cursor:default;">${escapeHtml(d.emptyList)}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = '';
+  for (const p of projectsCache) {
+    const isSel = p.id === selectedProjectId;
+    const badgeCls = p.status === 'Акт подписан' ? 'badge-ok' : (p.status === 'В работе' ? 'badge-warn' : 'badge-muted');
+    const tr = document.createElement('tr');
+    if (isSel) tr.className = 'selected';
+    tr.innerHTML = `
+      <td class="pm-name-cell">${isSel ? '▸ ' : ''}${escapeHtml(p.name)}</td>
+      <td class="pm-num-cell">${p.levelData.totalTasks}</td>
+      <td class="pm-num-cell"><span class="badge ${badgeCls}">${escapeHtml(translateStatus(p.status))}</span></td>
+    `;
+    tr.addEventListener('click', () => {
+      selectedProjectId = p.id;
+      renderProjectList();
+      renderProjectDetail();
+    });
+    tr.addEventListener('dblclick', () => {
+      const sv = getProjectSave(p.id);
+      const hasCp = !!(sv && sv.checkpoint && sv.checkpoint.x > 120);
+      launchProject(p, hasCp);
+    });
+    tbody.appendChild(tr);
+  }
+}
+
+function renderProjectDetail() {
+  const titleEl = document.getElementById('pm-detail-title');
+  const btnNew = document.getElementById('btn-pm-new');
+  const btnCont = document.getElementById('btn-pm-cont');
+  const btnDel = document.getElementById('btn-pm-del');
+  const statsEl = document.getElementById('pm-stats');
+
+  const d = L();
+  const p = projectsCache.find(x => x.id === selectedProjectId);
+  if (!p) {
+    titleEl.textContent = d.noProject;
+    btnNew.disabled = true;
+    btnCont.disabled = true;
+    btnCont.textContent = d.btnNoSave;
+    btnDel.disabled = true;
+    statsEl.innerHTML = '';
+    return;
+  }
+
+  const sv = getProjectSave(p.id);
+  const hasCp = !!(sv && sv.checkpoint && sv.checkpoint.x > 120);
+  const ld = p.levelData;
+  const critCount = ld.platforms.reduce((s, pl) => s + (pl.isCritical ? pl.count : 0), 0);
+  const mileCount = ld.platforms.reduce((s, pl) => s + (pl.isMilestone ? pl.count : 0), 0);
+  const batchCount = ld.platforms.filter(pl => pl.count > 1).length;
+  const dateRange = `${formatDateRU(ld.minMs)} — ${formatDateRU(ld.maxMs)}`;
+
+  titleEl.textContent = p.name;
+  btnNew.disabled = false;
+  btnCont.disabled = !hasCp;
+  btnCont.textContent = hasCp ? d.btnContinueSave : d.btnNoSave;
+  btnDel.disabled = false;
+
+  const rows = [
+    [d.statStatus, translateStatus(p.status)],
+    [d.statTasksCrit, `${ld.totalTasks} / ${critCount}`],
+    [d.statMileBatch, `${mileCount} / ${batchCount}`],
+    [d.statDates, dateRange],
+    [d.statBestBonus, formatMoney(p.bestBonus || 0)],
+    [d.statSave, hasCp ? `${sv.plannerName} (${charDisplayName(getChar(sv.charId))})` : '—']
+  ];
+  statsEl.innerHTML = rows.map(r => `<tr><td>${escapeHtml(r[0])}</td><td>${escapeHtml(r[1])}</td></tr>`).join('');
+}
+
+async function launchProject(proj, useCheckpoint = false) {
+  let slot = getProjectSave(proj.id);
+  if (!slot) {
+    slot = {
+      id: `save_${proj.id}`,
+      projectId: proj.id,
+      plannerName: settings.plannerName || 'Инженер КСГ',
+      charId: settings.charId,
+      ddSpeed: settings.ddSpeed,
+      bestBonus: proj.bestBonus || 0,
+      status: 'В работе',
+      checkpoint: null,
+      updatedAt: Date.now()
+    };
+  }
+  if (!useCheckpoint) {
+    slot.plannerName = settings.plannerName || slot.plannerName;
+    slot.charId = settings.charId;
+    slot.ddSpeed = settings.ddSpeed;
+    slot.checkpoint = null;
+    slot.updatedAt = Date.now();
+  } else if (slot.ddSpeed) {
+    settings.ddSpeed = slot.ddSpeed;
+    saveSettings();
+    applySpeedUI();
+  }
+  await StorageDB.putSave(slot);
+
+  proj.lastPlayedAt = Date.now();
+  if (!proj.status || proj.status === 'Не сдан') proj.status = 'В работе';
+  await StorageDB.putProject(proj);
+
+  document.getElementById('menu-screen').style.display = 'none';
+  document.getElementById('game-screen').classList.add('active');
+  Game.start(proj, slot, useCheckpoint && !!(slot.checkpoint && slot.checkpoint.x > 120));
+}
+
+function exitToMenu() {
+  Game.stop();
+  document.getElementById('game-screen').classList.remove('active');
+  document.getElementById('menu-screen').style.display = '';
+  refreshProjects();
+}
+
+/* ============================================================================
+   9. EVENT WIRING & BOOTSTRAP
+   ============================================================================ */
+document.querySelectorAll('[data-set-theme]').forEach(btn => {
+  btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-set-theme')));
+});
+document.querySelectorAll('[data-set-lang]').forEach(btn => {
+  btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-set-lang')));
+});
+
+document.getElementById('planner-name').addEventListener('input', e => {
+  settings.plannerName = e.target.value.trim() || 'Инженер КСГ';
+  saveSettings();
+});
+
+function setSpeed(val) {
+  settings.ddSpeed = Math.max(0.5, Math.min(2.5, Math.round(val * 4) / 4));
+  saveSettings();
+  applySpeedUI();
+  syncPauseSettingsUI();
+}
+
+document.getElementById('dd-speed-slider').addEventListener('input', e => setSpeed(parseFloat(e.target.value)));
+document.getElementById('pause-dd-slider').addEventListener('input', e => setSpeed(parseFloat(e.target.value)));
+document.querySelectorAll('#dd-presets button, #pause-dd-presets button').forEach(b => {
+  b.addEventListener('click', () => setSpeed(parseFloat(b.dataset.speed)));
+});
+
+document.getElementById('dd-peak-slow').addEventListener('change', e => {
+  settings.peakSlowdown = e.target.checked;
+  saveSettings();
+  syncPauseSettingsUI();
+});
+document.getElementById('pause-peak-slow').addEventListener('change', e => {
+  settings.peakSlowdown = e.target.checked;
+  saveSettings();
+  applySpeedUI();
+  syncPauseSettingsUI();
+});
+
+function toggleMute() {
+  settings.muted = !settings.muted;
+  saveSettings();
+  updateMuteButtons();
+}
+document.getElementById('btn-mute-menu').addEventListener('click', toggleMute);
+document.getElementById('btn-mute-pause').addEventListener('click', toggleMute);
+
+// Load .xer file
+document.getElementById('xer-file-input').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const buf = await file.arrayBuffer();
+    const text = decodeXerBuffer(buf);
+    const levelData = parseXER(text, file.name.replace(/\.xer$/i, ''));
+    const proj = {
+      id: uid('proj'),
+      name: levelData.name,
+      fileName: file.name,
+      levelData,
+      bestBonus: 0,
+      status: 'Не сдан',
+      createdAt: Date.now(),
+      lastPlayedAt: Date.now()
+    };
+    await StorageDB.putProject(proj);
+    selectedProjectId = proj.id;
+    await refreshProjects();
+    showToast(L().toastLoaded(proj.name, levelData.totalTasks));
+  } catch (err) {
+    showToast(L().toastXerErr(err.message), 4000);
+  }
+});
+
+// Load built-in Demo
+document.getElementById('btn-load-demo').addEventListener('click', async () => {
+  let demo = projectsCache.find(p => p.id === 'demo_ksg_builtin');
+  if (!demo) {
+    const levelData = createDemoLevelData();
+    demo = {
+      id: 'demo_ksg_builtin',
+      name: levelData.name,
+      fileName: 'demo.xer',
+      levelData,
+      bestBonus: 0,
+      status: 'Не сдан',
+      createdAt: Date.now(),
+      lastPlayedAt: Date.now()
+    };
+    await StorageDB.putProject(demo);
+  }
+  selectedProjectId = demo.id;
+  await refreshProjects();
+});
+
+// Project detail action buttons
+document.getElementById('btn-pm-new').addEventListener('click', () => {
+  const p = projectsCache.find(x => x.id === selectedProjectId);
+  if (p) launchProject(p, false);
+});
+document.getElementById('btn-pm-cont').addEventListener('click', () => {
+  const p = projectsCache.find(x => x.id === selectedProjectId);
+  if (p) launchProject(p, true);
+});
+document.getElementById('btn-pm-del').addEventListener('click', async () => {
+  const p = projectsCache.find(x => x.id === selectedProjectId);
+  if (!p) return;
+  if (!confirm(L().confirmDelete(p.name))) return;
+  await StorageDB.deleteProject(p.id);
+  selectedProjectId = null;
+  await refreshProjects();
+  showToast(L().toastDeleted);
+});
+
+// Settings dialog buttons
+document.getElementById('btn-open-settings').addEventListener('click', () => document.getElementById('dlg-settings').showModal());
+document.getElementById('btn-open-settings-hud').addEventListener('click', () => document.getElementById('dlg-settings').showModal());
+document.getElementById('btn-close-settings').addEventListener('click', () => document.getElementById('dlg-settings').close());
+document.getElementById('currency-select').addEventListener('change', e => {
+  settings.currency = e.target.value;
+  saveSettings();
+  renderProjectDetail();
+});
+document.getElementById('opt-hide-completed').addEventListener('change', e => {
+  settings.hideCompleted = e.target.checked;
+  saveSettings();
+});
+document.getElementById('opt-hide-noncrit').addEventListener('change', e => {
+  settings.hideNonCritical = e.target.checked;
+  saveSettings();
+});
+
+// Game overlay controls
+document.getElementById('ov-intro').addEventListener('click', () => Game.skipIntro());
+document.getElementById('btn-pause').addEventListener('click', () => Game.togglePause());
+document.getElementById('btn-resume').addEventListener('click', () => Game.togglePause());
+document.getElementById('btn-restart-pause').addEventListener('click', () => Game.restart(false));
+document.getElementById('btn-exit-menu').addEventListener('click', exitToMenu);
+document.getElementById('btn-from-cp').addEventListener('click', () => Game.restart(true));
+document.getElementById('btn-restart-go').addEventListener('click', () => Game.restart(false));
+document.getElementById('btn-go-menu').addEventListener('click', exitToMenu);
+document.getElementById('btn-replay-fin').addEventListener('click', () => Game.restart(false));
+document.getElementById('btn-fin-menu').addEventListener('click', exitToMenu);
+
+// Init app
+(async function boot() {
+  await StorageDB.init();
+  const curSel = document.getElementById('currency-select');
+  curSel.innerHTML = CURRENCIES.map(c => `<option value="${c.code}">${escapeHtml(c.name)}</option>`).join('');
+  curSel.value = getCurrency().code;
+  document.getElementById('opt-hide-completed').checked = !!settings.hideCompleted;
+  document.getElementById('opt-hide-noncrit').checked = !!settings.hideNonCritical;
+  document.getElementById('planner-name').value = settings.plannerName;
+  applyTheme(settings.theme);
+  applySpeedUI();
+  applyLanguage(settings.lang);
+
+  const existing = await StorageDB.getAllProjects();
+  if (existing.length === 0) {
+    const levelData = createDemoLevelData();
+    await StorageDB.putProject({
+      id: 'demo_ksg_builtin',
+      name: levelData.name,
+      fileName: 'demo.xer',
+      levelData,
+      bestBonus: 0,
+      status: 'Не сдан',
+      createdAt: Date.now(),
+      lastPlayedAt: Date.now()
+    });
+  }
+  await refreshProjects();
+})();
+})();
+</script>
+</body>
+</html>
