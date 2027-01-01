@@ -1,4 +1,36 @@
-# XER Runner v1.0
+# XER Runner
+
+Experience project management in a whole new way: run through your schedule, hit every milestone, master the critical path, and deliver the project on time!
+
+Ощути новые грани управления проектами: пробегись по работам, закрой все вехи, проверь критический путь, доведи проект до конца! 
+
+
+## English
+
+A portable, single-file browser 2D platformer that turns any **Oracle Primavera P6 (`.xer`)** schedule into a playable level. Runs directly from `index.html` with zero servers, internet, or external libraries.
+
+### Features
+- **Primavera P6 `.xer` Parser:** automatic `UTF-8` / `Windows-1251` decoding; parses `PROJECT`, `PROJWBS`, `TASK`, and `TASKPRED`, critical path via `driving_path_flag`, milestones (`TT_Mile`, `TT_FinMile`), physical % complete (`phys_complete_pct`), and hard constraints. Includes a built-in 36-task demo schedule.
+- **Star Milestones:** yellow stars grant `+100` bonus on touch; black stars (hard-constrained milestones) deduct `-100`.
+- **WBS-Driven Gameplay:** the first 4 WBS levels dynamically shape the background palette, silhouettes, midground structures, and atmospheric details; checkpoints are placed at WBS boundaries; closing 100% of a WBS section awards a **`+30%`** bonus.
+- **Advancing `Data Date`:** configurable pace (`0.5x–2.5x`), quick presets (*Calm / Normal / Deadline / Crunch*), and automatic peak slowdown. 3 lives (hardhats), `HANDOVER` flagpole, and final Bonus Payslip.
+- **6 Characters with Perks:** Junior M/F (`+15%` run speed), Middle M/F (`+20%` bonus), Senior M/F (`-15%` `Data Date` speed & stronger fragile platforms).
+- **Game Settings (gear icon):** 2 themes (*8-bit / Retro* and *Blueprint / P6*), RU/EN language switcher, 10 Primavera-style currencies, synthesized Web Audio SFX, and level filters (*Hide completed tasks*, *Hide non-critical path*).
+- **P6-Style Project Manager:** stores parsed schedules and checkpoint saves locally in `IndexedDB` (with `localStorage` fallback).
+
+### Controls
+- `A` / `D` or `←` / `→` — run
+- `W` / `↑` / `Space` — jump
+- `Ctrl + E` — drop down one floor
+- `Esc` / `P` — pause & `Data Date` speed settings
+
+### How to Run
+Double-click [`index.html`](index.html) to open it in any modern browser.
+
+### Author & License
+**Author:** A. Kodak (`alekkodak@gmail.com`)  
+**License:** Non-Commercial License — see [`LICENSE`](LICENSE). Copying, redistribution, or commercial use without prior written permission from the author is prohibited.
+
 
 **Русский** | [English](#english)
 
@@ -34,28 +66,3 @@
 
 ---
 
-## English
-
-A portable, single-file browser 2D platformer that turns any **Oracle Primavera P6 (`.xer`)** schedule into a playable level. Runs directly from `index.html` with zero servers, internet, or external libraries.
-
-### Features
-- **Primavera P6 `.xer` Parser:** automatic `UTF-8` / `Windows-1251` decoding; parses `PROJECT`, `PROJWBS`, `TASK`, and `TASKPRED`, critical path via `driving_path_flag`, milestones (`TT_Mile`, `TT_FinMile`), physical % complete (`phys_complete_pct`), and hard constraints. Includes a built-in 36-task demo schedule.
-- **Star Milestones:** yellow stars grant `+100` bonus on touch; black stars (hard-constrained milestones) deduct `-100`.
-- **WBS-Driven Gameplay:** the first 4 WBS levels dynamically shape the background palette, silhouettes, midground structures, and atmospheric details; checkpoints are placed at WBS boundaries; closing 100% of a WBS section awards a **`+30%`** bonus.
-- **Advancing `Data Date`:** configurable pace (`0.5x–2.5x`), quick presets (*Calm / Normal / Deadline / Crunch*), and automatic peak slowdown. 3 lives (hardhats), `HANDOVER` flagpole, and final Bonus Payslip.
-- **6 Characters with Perks:** Junior M/F (`+15%` run speed), Middle M/F (`+20%` bonus), Senior M/F (`-15%` `Data Date` speed & stronger fragile platforms).
-- **Game Settings (gear icon):** 2 themes (*8-bit / Retro* and *Blueprint / P6*), RU/EN language switcher, 10 Primavera-style currencies, synthesized Web Audio SFX, and level filters (*Hide completed tasks*, *Hide non-critical path*).
-- **P6-Style Project Manager:** stores parsed schedules and checkpoint saves locally in `IndexedDB` (with `localStorage` fallback).
-
-### Controls
-- `A` / `D` or `←` / `→` — run
-- `W` / `↑` / `Space` — jump
-- `Ctrl + E` — drop down one floor
-- `Esc` / `P` — pause & `Data Date` speed settings
-
-### How to Run
-Double-click [`index.html`](index.html) to open it in any modern browser.
-
-### Author & License
-**Author:** A. Kodak (`alekkodak@gmail.com`)  
-**License:** Non-Commercial License — see [`LICENSE`](LICENSE). Copying, redistribution, or commercial use without prior written permission from the author is prohibited.
